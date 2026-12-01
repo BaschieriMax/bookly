@@ -28,7 +28,8 @@ import {
 } from './CustomerPicker'
 import { openSlots } from './moveModel'
 import { checkSlot, toTime } from './newAppointmentModel'
-import { choiceChip, DayStrip, SlotGrid } from './SlotPicker'
+import { DayStrip, SlotGrid } from './SlotPicker'
+import { staffItems } from './staffItems'
 
 /**
  * Where the dialog was opened from: the button (date only), an empty spot of the grid, or
@@ -60,7 +61,6 @@ const listFormat = new Intl.ListFormat('it', { type: 'conjunction' })
  */
 export function NewAppointmentDialog({ start, timeZone, onClose }: NewAppointmentDialogProps) {
   const { t } = useTranslation(['admin', 'common'])
-  const staffLegendId = useId()
   const pickerId = useId()
   const { isOwner } = useActiveMembership()
   const servicesQuery = useAdminServices()
@@ -117,17 +117,18 @@ export function NewAppointmentDialog({ start, timeZone, onClose }: NewAppointmen
   // Weekly hours are the same in any range: the previous day's data is enough for the strip.
   const hours = day.data?.workingHours ?? []
   const calendar = day.isPlaceholderData ? undefined : day.data
-  const slots =
-    !service || !staff
+  const slotsOf = (staffId: string) =>
+    !service
       ? null
       : openSlots({
           calendar,
-          staffId: staff.id,
+          staffId,
           date,
           durationMinutes: service.durationMinutes,
           bufferMinutes: service.bufferMinutes,
           notAfterNow: date === today ? nowMinutesIn(timeZone) : null,
         })
+  const slots = staff ? slotsOf(staff.id) : null
 
   // A spot clicked on the grid that is not free (out of hours, taken, past) opens "Altro
   // orario" with that time, once the day is known. State adjusted while rendering, as React
@@ -304,27 +305,16 @@ export function NewAppointmentDialog({ start, timeZone, onClose }: NewAppointmen
                 })}
               />
 
-              <fieldset className="flex flex-col gap-2" aria-labelledby={staffLegendId}>
-                <legend id={staffLegendId} className="mb-2 text-sm font-semibold">
-                  {t('calendar.new.staff')}
-                </legend>
-                <div className="flex flex-wrap gap-2">
-                  {eligibleStaff.map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      aria-pressed={s.id === staff?.id}
-                      onClick={() => {
-                        setStaffId(s.id)
-                        resetConfirmation()
-                      }}
-                      className={`min-h-11 rounded-pill px-4 ${choiceChip}`}
-                    >
-                      {s.displayName}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
+              {/* A dropdown, not a row of buttons: a big team would fill the dialog (DEC-050). */}
+              <Select
+                label={t('calendar.new.staff')}
+                value={staff?.id ?? ''}
+                onValueChange={(id) => {
+                  setStaffId(id)
+                  resetConfirmation()
+                }}
+                items={staffItems(t, eligibleStaff, slotsOf, date)}
+              />
 
               <DayStrip
                 headingId={`${pickerId}-day`}

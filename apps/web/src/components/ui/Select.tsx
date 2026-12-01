@@ -1,7 +1,8 @@
 import * as RadixSelect from '@radix-ui/react-select'
 import { Check, ChevronDown } from 'lucide-react'
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import { fieldClass, fieldLabelClass } from './fieldStyles'
+import { usePortalContainer } from './portalContainer'
 
 /** One choice: the label is what the field shows; detail and avatar only appear in the list. */
 export interface SelectItem {
@@ -14,6 +15,8 @@ export interface SelectItem {
   inline?: string
   /** Two letters in a round badge ("B1"). */
   avatar?: string
+  /** An icon in the round badge instead of letters ("Qualsiasi operatore"). */
+  icon?: ReactNode
   disabled?: boolean
 }
 
@@ -30,6 +33,8 @@ interface SelectProps {
   disabled?: boolean
   /** The label stays for screen readers only (toolbars). */
   hideLabel?: boolean
+  /** Another look for the visible label (the booking page's section titles). */
+  labelClassName?: string
   className?: string
   id?: string
 }
@@ -50,6 +55,7 @@ export function Select({
   name,
   disabled,
   hideLabel,
+  labelClassName = fieldLabelClass,
   className = '',
   id,
 }: SelectProps) {
@@ -57,10 +63,11 @@ export function Select({
   const triggerId = id ?? generatedId
   const describedBy = error ? `${triggerId}-error` : hint ? `${triggerId}-hint` : undefined
   const selected = items.find((item) => item.value === value)
+  const container = usePortalContainer()
 
   return (
     <div className={`group flex flex-col gap-1.5 ${className}`}>
-      <label htmlFor={triggerId} className={hideLabel ? 'sr-only' : fieldLabelClass}>
+      <label htmlFor={triggerId} className={hideLabel ? 'sr-only' : labelClassName}>
         {label}
       </label>
       <RadixSelect.Root value={value} onValueChange={onValueChange} name={name} disabled={disabled}>
@@ -70,7 +77,9 @@ export function Select({
           aria-describedby={describedBy}
           className={`flex min-h-11 items-center gap-2 px-3 text-left data-placeholder:text-muted ${fieldClass(!!error)}`}
         >
-          {selected?.avatar && <Avatar text={selected.avatar} small />}
+          {(selected?.avatar ?? selected?.icon) && (
+            <Avatar text={selected.avatar} icon={selected.icon} small />
+          )}
           <span className="min-w-0 flex-1 truncate">
             <RadixSelect.Value placeholder={placeholder}>
               {selected && (
@@ -88,7 +97,7 @@ export function Select({
             />
           </RadixSelect.Icon>
         </RadixSelect.Trigger>
-        <RadixSelect.Portal>
+        <RadixSelect.Portal container={container}>
           <RadixSelect.Content
             position="popper"
             sideOffset={6}
@@ -103,13 +112,21 @@ export function Select({
                   disabled={item.disabled}
                   className="relative flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control py-1.5 pr-9 pl-2.5 outline-none select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-subtle data-[state=checked]:bg-primary-soft"
                 >
-                  {item.avatar && <Avatar text={item.avatar} />}
-                  <span className="flex min-w-0 flex-col">
-                    <RadixSelect.ItemText>
+                  {(item.avatar ?? item.icon) && <Avatar text={item.avatar} icon={item.icon} />}
+                  {/* The detail is part of the option's name (aria-labelledby points to the
+                      ItemText): axe wants the visible text in the name. The closed field
+                      shows the label only, from the Value above. */}
+                  <RadixSelect.ItemText>
+                    <span className="flex min-w-0 flex-col">
                       <span className="font-medium">{item.label}</span>
-                    </RadixSelect.ItemText>
-                    {item.detail && <span className="text-sm text-muted">{item.detail}</span>}
-                  </span>
+                      {item.detail && (
+                        <>
+                          {' '}
+                          <span className="text-sm text-muted">{item.detail}</span>
+                        </>
+                      )}
+                    </span>
+                  </RadixSelect.ItemText>
                   <RadixSelect.ItemIndicator className="absolute right-2.5 text-primary-text">
                     <Check aria-hidden="true" className="size-4" strokeWidth={2.5} />
                   </RadixSelect.ItemIndicator>
@@ -133,14 +150,27 @@ export function Select({
   )
 }
 
-/** Round badge with two letters, as in the appointment details. */
-export function Avatar({ text, small }: { text: string; small?: boolean }) {
+/**
+ * Round badge with two letters, as in the appointment details. The letters are drawn by CSS
+ * (data-initials), not written as text: an option is named by its label and detail, and axe
+ * counts even aria-hidden text as visible (label-content-name-mismatch).
+ */
+export function Avatar({
+  text,
+  icon,
+  small,
+}: {
+  text?: string
+  icon?: ReactNode
+  small?: boolean
+}) {
   return (
     <span
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-pill bg-subtle font-bold text-muted ${small ? 'size-6 text-[0.6875rem]' : 'size-8 text-xs'}`}
+      data-initials={icon ? undefined : text}
+      className={`flex shrink-0 items-center justify-center rounded-pill bg-subtle font-bold text-muted before:content-[attr(data-initials)] ${small ? 'size-6 text-[0.6875rem]' : 'size-8 text-xs'}`}
     >
-      {text}
+      {icon}
     </span>
   )
 }

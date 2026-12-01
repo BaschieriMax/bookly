@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { AdminAppointment, Calendar } from '@/types/api'
 import { adminStaff, ownerMe, server } from '@/test/server'
 import { renderApp } from '@/test/renderApp'
+import { pickDate } from '@/test/dates'
 import { chooseOption } from '@/test/select'
 
 const ANNA = '22222222-2222-4222-8222-222222222222'
@@ -164,15 +165,15 @@ describe('CalendarPage', () => {
     await userEvent.click((await screen.findAllByRole('button', { name: /Taglio/ }))[0]!)
     await userEvent.click(await screen.findByRole('button', { name: 'Sposta' }))
     const dialog = screen.getByRole('dialog', { name: 'Sposta appuntamento' })
-    const staff = await within(dialog).findByRole('group', { name: 'Operatore' })
-    expect(
-      within(staff)
-        .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['Barbiere 1', 'Luca'])
-
+    // The staff dropdown (DEC-050), each with its first free time of the day.
+    const staff = await within(dialog).findByRole('combobox', { name: 'Operatore' })
     await userEvent.click(within(dialog).getByRole('button', { name: '09:00' }))
-    await userEvent.click(within(staff).getByRole('button', { name: 'Luca' }))
+    await userEvent.click(staff)
+    expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual([
+      'Barbiere 1 Primo orario libero 09:00',
+      'Luca Primo orario libero 15:00',
+    ])
+    await userEvent.click(screen.getByRole('option', { name: /^Luca/ }))
     // Another staff member: the chosen time is cleared and the afternoon hours are offered.
     expect(within(dialog).getByRole('button', { name: 'Scegli un orario' })).toBeDisabled()
     expect(within(dialog).queryByRole('group', { name: 'Mattina' })).not.toBeInTheDocument()
@@ -344,6 +345,32 @@ describe('CalendarPage', () => {
 
     await userEvent.click(screen.getByRole('radio', { name: 'Giorno' }))
     expect(router.state.location.search).not.toContain('vista')
+  })
+
+  it("jumps to a date from Turnora's calendar under the title (DEC-050)", async () => {
+    asOwner()
+    server.use(
+      http.get('/api/admin/calendar', ({ request }) => {
+        const url = new URL(request.url)
+        return HttpResponse.json(
+          calendar(url.searchParams.get('from')!, url.searchParams.get('to')!, []),
+        )
+      }),
+    )
+    const { router } = renderApp('/admin?data=2099-03-04&vista=settimana')
+
+    const title = await screen.findByRole('button', { name: /lun 2 marzo – dom 8 marzo/i })
+    await userEvent.click(title)
+    // The week shown is coloured and named under the calendar.
+    expect(await screen.findByText('Settimana 2 – 8 mar')).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+
+    await pickDate(title, '2099-04-15')
+    expect(
+      await screen.findByRole('heading', { name: /lun 13 aprile – dom 19 aprile/i }),
+    ).toBeInTheDocument()
+    expect(router.state.location.search).toContain('data=2099-04-15')
+    expect(screen.queryByRole('grid')).not.toBeInTheDocument()
   })
 
   it('applies the filters from the sheet and removes them from the chips (DEC-041)', async () => {

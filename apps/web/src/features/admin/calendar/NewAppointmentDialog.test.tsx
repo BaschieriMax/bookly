@@ -100,13 +100,17 @@ function arrange({
   return posted
 }
 
+/** The staff dropdown (DEC-050). */
+const staffField = (dialog: HTMLElement) =>
+  within(dialog).getByRole('combobox', { name: 'Operatore' })
+
 async function openDialog() {
   await userEvent.click(
     await screen.findByRole('button', { name: 'Nuovo appuntamento' }, { timeout: 5000 }),
   )
   const dialog = await screen.findByRole('dialog', { name: 'Nuovo appuntamento' })
   // The services and staff arrive asynchronously.
-  await within(dialog).findByRole('button', { name: 'Barbiere 1', pressed: true })
+  await waitFor(() => expect(staffField(dialog)).toHaveTextContent('Barbiere 1'))
   return dialog
 }
 
@@ -292,7 +296,7 @@ describe('NewAppointmentDialog', () => {
     await userEvent.click(open)
     const dialog = screen.getByRole('dialog', { name: 'Nuovo appuntamento' })
     expect(within(dialog).queryByRole('status')).not.toBeInTheDocument()
-    expect(within(dialog).getByRole('button', { name: 'Barbiere 1', pressed: true })).toBeVisible()
+    expect(staffField(dialog)).toHaveTextContent('Barbiere 1')
   })
 
   it('shows a placeholder, not the "add a service" hint, while the services are loading', async () => {
@@ -308,9 +312,7 @@ describe('NewAppointmentDialog', () => {
     expect(within(dialog).getByRole('button', { name: 'Scegli un orario' })).toBeDisabled()
 
     release()
-    expect(
-      await within(dialog).findByRole('button', { name: 'Barbiere 1', pressed: true }),
-    ).toBeInTheDocument()
+    await waitFor(() => expect(staffField(dialog)).toHaveTextContent('Barbiere 1'))
     expect(within(dialog).queryByRole('status')).not.toBeInTheDocument()
     expect(within(dialog).queryByText(/Prima aggiungi un servizio/)).not.toBeInTheDocument()
   })
@@ -339,6 +341,9 @@ describe('NewAppointmentDialog', () => {
     })
     const dialog = await openDialog()
 
-    expect(within(dialog).queryByRole('button', { name: 'Barbiere 2' })).not.toBeInTheDocument()
+    await userEvent.click(staffField(dialog))
+    expect((await screen.findAllByRole('option')).map((option) => option.textContent)).toEqual([
+      'Barbiere 1 Primo orario libero 09:00',
+    ])
   })
 })

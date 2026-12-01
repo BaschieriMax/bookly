@@ -3,6 +3,7 @@ import { Command } from 'cmdk'
 import { Check, ChevronDown, Search } from 'lucide-react'
 import { useId, useState } from 'react'
 import { fieldClass, fieldLabelClass } from './fieldStyles'
+import { usePortalContainer } from './portalContainer'
 
 export interface ComboboxItem {
   value: string
@@ -42,6 +43,7 @@ export function Combobox({
   const id = useId()
   const listId = `${id}-list`
   const [open, setOpen] = useState(false)
+  const container = usePortalContainer()
   const selected = items.find((item) => item.value === value)
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined
 
@@ -72,7 +74,7 @@ export function Combobox({
             />
           </button>
         </Popover.Trigger>
-        <Popover.Portal>
+        <Popover.Portal container={container}>
           <Popover.Content
             align="start"
             sideOffset={6}

@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ChevronRight, Info, Scissors, User } from 'lucide-react'
+import { ChevronRight, Info, Scissors, User, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -24,7 +24,9 @@ import {
 import { isApiError } from '@/services/apiClient'
 import type { MyAppointment, PublicService, PublicTenant } from '@/types/api'
 import { useCreateAppointment, useResendConfirmation } from './bookingApi'
-import { DatePicker } from './DatePicker'
+import { MonthCalendar } from '@/components/ui/MonthCalendar'
+import { Select } from '@/components/ui/Select'
+import { initials } from '@/lib/initials'
 import { fieldClass } from '@/components/ui/fieldStyles'
 import { loginPath, paths, registerPath } from '@/app/paths'
 
@@ -197,7 +199,8 @@ function ServiceSummary({ service, onChange }: { service: PublicService; onChang
   )
 }
 
-const chipBase = 'min-h-11 rounded-pill border px-4 text-[15px] font-semibold'
+/** Value of «Qualsiasi operatore» in the staff dropdown: Radix keeps "" for "nothing chosen". */
+const ANY_STAFF = 'any'
 const chipOn = 'border-primary bg-primary text-primary-fg'
 const chipOff = 'border-border-strong bg-surface text-ink hover:bg-subtle'
 const sectionLabel = 'mb-2.5 text-[13px] font-semibold tracking-[0.14em] text-primary-text'
@@ -256,34 +259,33 @@ function ScheduleStep({
       <div className={`flex flex-1 flex-col gap-6 px-5 pt-5 pb-36 sm:px-8 ${className}`}>
         <ServiceSummary service={service} onChange={onChangeService} />
 
-        <fieldset>
-          <legend className={sectionLabel}>{t('staff')}</legend>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              aria-pressed={staffId === null}
-              onClick={() => onStaff(null)}
-              className={`${chipBase} ${staffId === null ? chipOn : chipOff}`}
-            >
-              {t('anyStaff')}
-            </button>
-            {service.staff.map((member) => (
-              <button
-                key={member.id}
-                type="button"
-                aria-pressed={staffId === member.id}
-                onClick={() => onStaff(member.id)}
-                className={`${chipBase} ${staffId === member.id ? chipOn : chipOff}`}
-              >
-                {member.displayName}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        {/* A dropdown, not a row of buttons: a team of ten would fill the screen (DEC-050). */}
+        <Select
+          label={t('staff')}
+          labelClassName={sectionLabel}
+          className="sm:max-w-sm"
+          value={staffId ?? ANY_STAFF}
+          onValueChange={(value) => onStaff(value === ANY_STAFF ? null : value)}
+          items={[
+            {
+              value: ANY_STAFF,
+              label: t('anyStaffLong'),
+              detail: t('anyStaffHint'),
+              icon: <Users className="size-4" />,
+            },
+            ...service.staff.map((member) => ({
+              value: member.id,
+              label: member.displayName,
+              avatar: initials(member.displayName),
+            })),
+          ]}
+        />
 
         <fieldset aria-busy={days.isFetching}>
           <legend className={sectionLabel}>{t('day')}</legend>
-          <DatePicker
+          <MonthCalendar
+            size="lg"
+            today={fromDateKey(today)}
             selected={date ? fromDateKey(date) : undefined}
             onSelect={(day) => onDate(dateKey(day))}
             month={month}

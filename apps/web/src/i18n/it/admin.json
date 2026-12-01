@@ -136,7 +136,9 @@
       "5": "Venerdì",
       "6": "Sabato"
     },
-    "inactive": "Non attivo"
+    "inactive": "Non attivo",
+    "dayCount_one": "{{count}} giorno",
+    "dayCount_other": "{{count}} giorni"
   },
   "settings": {
     "title": "Impostazioni",
@@ -288,7 +290,9 @@
       "afternoon": "Pomeriggio",
       "loading": "Cerco gli orari liberi…",
       "noSlots": "Nessun orario libero: prova un altro giorno o un altro operatore.",
-      "pick": "Scegli un orario"
+      "pick": "Scegli un orario",
+      "firstFree": "Primo orario libero {{time}}",
+      "noFree": "Nessun orario libero {{day}}"
     },
     "cancel": {
       "title": "Annulla appuntamento",
@@ -356,7 +360,8 @@
     "dayEmpty": "{{date}}, nessun appuntamento",
     "markedComplete": "Segnato come completato.",
     "markedNoShow": "Segnato come non presentato.",
-    "staffCount": "{{count}} operatori"
+    "staffCount": "{{count}} operatori",
+    "weekOf": "Settimana {{from}} – {{to}}"
   },
   "customers": {
     "title": "Clienti",

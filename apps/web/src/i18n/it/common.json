@@ -34,5 +34,9 @@
   "timeZone": {
     "search": "Cerca città o paese",
     "empty": "Nessun fuso orario trovato"
+  },
+  "date": {
+    "today": "Oggi",
+    "placeholder": "Scegli una data"
   }
 }

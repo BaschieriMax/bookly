@@ -1,15 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CalendarOff, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { Button } from '@/components/ui/Button'
 import { CheckboxField } from '@/components/ui/CheckboxField'
+import { DateField } from '@/components/ui/DateField'
 import { Dialog } from '@/components/ui/Dialog'
 import { PageSpinner } from '@/components/ui/PageSpinner'
 import { TextField } from '@/components/ui/TextField'
+import { daysBetween } from './calendar/calendarModel'
 import { dateKey, shortDateOfKey } from '@/lib/format'
 import type { TimeOff } from '@/types/api'
 import { useAddTimeOff, useDeleteTimeOff, useTimeOff } from './adminApi'
@@ -49,6 +51,8 @@ function AddTimeOffDialog({ staffId, onClose }: { staffId: string; onClose: () =
     register,
     handleSubmit,
     control,
+    getValues,
+    setValue,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -62,6 +66,7 @@ function AddTimeOffDialog({ staffId, onClose }: { staffId: string; onClose: () =
     },
   })
   const wholeDays = useWatch({ control, name: 'wholeDays' })
+  const startDate = useWatch({ control, name: 'startDate' })
   const message = (key: string | undefined) => validationMessage(t, key)
   const formId = 'time-off-form'
 
@@ -106,17 +111,43 @@ function AddTimeOffDialog({ staffId, onClose }: { staffId: string; onClose: () =
     >
       <form id={formId} noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-4">
-          <TextField
-            type="date"
-            label={t('schedule.startDate')}
-            error={message(errors.startDate?.message)}
-            {...register('startDate')}
+          {/* Turnora's calendar instead of the browser's (DEC-050); "Al" shows the period. */}
+          <Controller
+            control={control}
+            name="startDate"
+            render={({ field }) => (
+              <DateField
+                label={t('schedule.startDate')}
+                value={field.value}
+                today={today}
+                error={message(errors.startDate?.message)}
+                onValueChange={(value) => {
+                  field.onChange(value)
+                  // An absence ends on or after its first day.
+                  if (getValues('endDate') < value) setValue('endDate', value)
+                }}
+              />
+            )}
           />
-          <TextField
-            type="date"
-            label={t('schedule.endDate')}
-            error={message(errors.endDate?.message)}
-            {...register('endDate')}
+          <Controller
+            control={control}
+            name="endDate"
+            render={({ field }) => (
+              <DateField
+                label={t('schedule.endDate')}
+                value={field.value}
+                today={today}
+                min={startDate}
+                band={startDate && field.value ? { from: startDate, to: field.value } : undefined}
+                footerNote={
+                  startDate && field.value >= startDate
+                    ? t('schedule.dayCount', { count: daysBetween(startDate, field.value).length })
+                    : undefined
+                }
+                error={message(errors.endDate?.message)}
+                onValueChange={field.onChange}
+              />
+            )}
           />
         </div>
         <CheckboxField label={t('schedule.wholeDays')} {...register('wholeDays')} />

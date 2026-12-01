@@ -1,5 +1,5 @@
 import { Mail } from 'lucide-react'
-import { useEffect, useId, useState, type Ref } from 'react'
+import { useEffect, useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
 import { SheetBody, SheetFooter } from '@/components/ui/Sheet'
@@ -17,7 +17,9 @@ import { useCalendar } from './calendarApi'
 import { dateOf, nowMinutesIn, timeOf } from './calendarModel'
 import { freeSlots, lengthOf, type MovePreview } from './moveModel'
 import { toTime } from './newAppointmentModel'
-import { choiceChip, DayStrip, SlotGrid } from './SlotPicker'
+import { DayStrip, SlotGrid } from './SlotPicker'
+import { staffItems } from './staffItems'
+import { Select } from '@/components/ui/Select'
 
 export interface MoveTarget {
   date: string
@@ -57,7 +59,6 @@ export function MoveAppointmentStep({
   onPreview,
 }: MoveAppointmentStepProps) {
   const { t } = useTranslation('admin')
-  const staffLegendId = useId()
   const today = todayIn(timeZone)
   const { data: allStaff = [] } = useAdminStaff()
 
@@ -76,15 +77,17 @@ export function MoveAppointmentStep({
   const day = useCalendar({ from: date, to: date, staffId: null, includeCancelled: false })
   // Weekly hours are the same in any range: the previous day's data is enough for the strip.
   const hours = day.data?.workingHours ?? []
-  const slots = day.isPlaceholderData
-    ? null
-    : freeSlots({
-        calendar: day.data,
-        appointment,
-        staffId,
-        date,
-        notAfterNow: date === today ? nowMinutesIn(timeZone) : null,
-      })
+  const slotsOf = (id: string) =>
+    day.isPlaceholderData
+      ? null
+      : freeSlots({
+          calendar: day.data,
+          appointment,
+          staffId: id,
+          date,
+          notAfterNow: date === today ? nowMinutesIn(timeZone) : null,
+        })
+  const slots = slotsOf(staffId)
 
   const { durationMinutes } = lengthOf(appointment)
   useEffect(() => {
@@ -141,27 +144,16 @@ export function MoveAppointmentStep({
         />
 
         {eligible.length > 1 && (
-          <fieldset className="flex flex-col gap-2" aria-labelledby={staffLegendId}>
-            <legend id={staffLegendId} className="mb-2 text-sm font-semibold">
-              {t('calendar.move.staff')}
-            </legend>
-            <div className="flex flex-wrap gap-2">
-              {eligible.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  aria-pressed={s.id === staffId}
-                  onClick={() => {
-                    setStaffId(s.id)
-                    setTime(null)
-                  }}
-                  className={`min-h-11 rounded-pill px-4 ${choiceChip}`}
-                >
-                  {s.displayName}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+          // A dropdown, not a row of buttons: a big team would fill the panel (DEC-050).
+          <Select
+            label={t('calendar.move.staff')}
+            value={staffId}
+            onValueChange={(id) => {
+              setStaffId(id)
+              setTime(null)
+            }}
+            items={staffItems(t, eligible, slotsOf, date)}
+          />
         )}
 
         <SlotGrid

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { addDays, todayIn } from '@/lib/format'
 import { customerMe, demoAppointment, server } from '@/test/server'
 import { renderApp } from '@/test/renderApp'
+import { chooseOption } from '@/test/select'
 
 const SERVICE = '11111111-1111-4111-8111-111111111111'
 const day = addDays(todayIn('Europe/Rome'), 2)
@@ -47,6 +48,32 @@ describe('BookingPage', () => {
       start: `${day}T09:15:00+01:00`,
       note: 'sfumatura bassa',
     })
+  })
+
+  it('picks the staff member from a dropdown, «Qualsiasi operatore» first (DEC-050)', async () => {
+    const asked: (string | null)[] = []
+    server.use(
+      http.get('/api/public/tenants/barberia-demo/availability', ({ request }) => {
+        asked.push(new URL(request.url).searchParams.get('staffId'))
+        return HttpResponse.json({ date: day, timeZone: 'Europe/Rome', slots: [] })
+      }),
+    )
+    const { router } = renderApp(scheduleUrl)
+
+    const staff = await screen.findByRole('combobox', { name: 'OPERATORE' }, { timeout: 5000 })
+    expect(staff).toHaveTextContent('Qualsiasi operatore')
+    await userEvent.click(staff)
+    expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual([
+      "Qualsiasi operatore Il primo libero all'orario che scegli",
+      'Barbiere 1',
+    ])
+    await userEvent.keyboard('{Escape}')
+
+    await chooseOption(staff, 'Barbiere 1')
+    expect(staff).toHaveTextContent('Barbiere 1')
+    expect(router.state.location.search).toContain('operatore=22222222-2222-4222-8222-222222222222')
+    await screen.findByText(/Nessun orario libero in questo giorno/)
+    expect(asked.at(-1)).toBe('22222222-2222-4222-8222-222222222222')
   })
 
   it('goes back to the times when the slot was just taken (409)', async () => {

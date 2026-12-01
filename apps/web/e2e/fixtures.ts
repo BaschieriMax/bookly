@@ -45,9 +45,10 @@ export async function login(page: Page, email: string) {
 }
 
 /** WCAG 2.2 A/AA checks (overview §16); serious and critical violations fail the test. */
-export async function expectAccessible(page: Page) {
+export async function expectAccessible(page: Page, disableRules: string[] = []) {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .disableRules(disableRules)
     .analyze()
   const blocking = results.violations.filter(
     (v) => v.impact === 'serious' || v.impact === 'critical',
