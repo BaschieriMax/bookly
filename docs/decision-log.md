@@ -1624,3 +1624,46 @@ Senza la chiave Web3Forms in produzione il modulo non compare (TD-013).
 Status:
 Approved (Massimo, 1/12/2026)
 ```
+
+```text
+Decision:
+DEC-050 — Date picker a comparsa e operatore a tendina
+
+Context:
+I campi data aprivano il calendario del browser (blu su Chrome, diverso su ogni telefono),
+fuori dallo stile delle tendine di DEC-046. L'operatore si sceglieva con bottoni affiancati
+nella prenotazione online, in «Nuovo appuntamento» e in «Sposta»: con tanti operatori
+riempivano lo schermo. Massimo ha chiesto entrambe le modifiche e ha approvato il prototipo
+«Turnora – Date picker e operatore» (1/12/2026).
+
+Decision:
+- components/ui/MonthCalendar.tsx: react-day-picker con i colori delle tendine (giorno scelto
+  pieno, oggi con il bordo, passaggio grigio, periodo in primary-soft con gli estremi pieni o
+  no). Lo usano il calendario della prenotazione online (grande, con i token dell'attività) e
+  DateField; LazyMonthCalendar lo carica solo all'apertura.
+- components/ui/DateField.tsx: campo come le tendine (Radix Popover), nome accessibile
+  «etichetta + data», «Oggi» sotto il mese. Usato per «Dal» / «Al» delle assenze (periodo
+  colorato, «Al» non prima di «Dal», conteggio dei giorni).
+- Calendario: la data tra le frecce apre lo stesso mese a comparsa; nella vista Settimana la
+  settimana mostrata è colorata e scritta sotto il mese.
+- Operatore: Select con «Qualsiasi operatore» in cima (prenotazione online) e, nell'area di
+  gestione, il primo orario libero del giorno sotto ogni nome (staffItems con openSlots /
+  freeSlots).
+- Pagine dell'attività: tendine e calendari si aprono dentro il tema dell'attività
+  (PortalContainerContext impostato da TenantLayout), che altrimenti perderebbero colori e font.
+- Accessibilità: il dettaglio di una voce fa parte del suo nome (ItemText) e le iniziali sono
+  disegnate dal CSS (axe conta come visibile anche il testo aria-hidden); la striscia dei giorni
+  su telefono non usa più aria-label. Con una Select aperta axe segnala aria-hidden-focus
+  (Radix rende modale la lista): nell'E2E quella sola regola è esclusa mentre è aperta.
+
+Alternatives:
+Stile del calendario del browser (non personalizzabile su iOS e Android); bottoni affiancati
+con «Mostra altri» (più spazio e un tocco in più); un calendario a comparsa scritto da zero
+(react-day-picker c'era già e dà tastiera e lettori di schermo).
+
+Consequences:
+I campi ora restano quelli del browser. Nessun cambiamento all'API.
+
+Status:
+Approved (Massimo, 1/12/2026)
+```

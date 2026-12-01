@@ -6,6 +6,7 @@ import type { MeResponse } from '@/types/api'
 import { adminStaff, ownerMe, server, TENANT_ID } from '@/test/server'
 import { renderApp } from '@/test/renderApp'
 import { chooseOption } from '@/test/select'
+import { pickDate } from '@/test/dates'
 
 const asOwner = () => server.use(http.get('/api/auth/me', () => HttpResponse.json(ownerMe)))
 
@@ -154,12 +155,14 @@ describe('SchedulePage', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Aggiungi assenza' }))
     const dialog = await screen.findByRole('dialog', { name: 'Aggiungi assenza' })
-    const start = within(dialog).getByLabelText('Dal giorno')
-    const end = within(dialog).getByLabelText('Al giorno')
-    await userEvent.clear(start)
-    await userEvent.type(start, '2027-03-02')
-    await userEvent.clear(end)
-    await userEvent.type(end, '2027-03-02')
+    // Turnora's calendar (DEC-050): the end follows a start chosen after it.
+    await pickDate(within(dialog).getByRole('button', { name: /^Dal giorno/ }), '2027-03-04')
+    const end = within(dialog).getByRole('button', { name: /^Al giorno/ })
+    expect(end).toHaveTextContent('gio 4 mar 2027')
+    await pickDate(within(dialog).getByRole('button', { name: /^Dal giorno/ }), '2027-03-02')
+    expect(end).toHaveTextContent('gio 4 mar 2027')
+    await pickDate(end, '2027-03-02')
+    expect(end).toHaveAccessibleName('Al giorno mar 2 mar 2027')
     await userEvent.type(within(dialog).getByLabelText('Motivo (facoltativo)'), 'Ferie')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Aggiungi' }))
 

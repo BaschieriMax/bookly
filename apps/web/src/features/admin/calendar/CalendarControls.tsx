@@ -1,12 +1,14 @@
+import * as Popover from '@radix-ui/react-popover'
 import { ChevronDown, ChevronLeft, ChevronRight, SlidersHorizontal, X } from 'lucide-react'
-import { useState, type MouseEvent } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { Dialog } from '@/components/ui/Dialog'
+import { LazyMonthCalendar } from '@/components/ui/LazyMonthCalendar'
 import { Select, type SelectItem } from '@/components/ui/Select'
-import { shortDateOfKey, weekdayShortOfKey } from '@/lib/format'
-import type { CalendarView } from './calendarModel'
+import { addDays, dateKey, fromDateKey, weekdayShortOfKey } from '@/lib/format'
+import { weekStart, type CalendarView } from './calendarModel'
 
 interface DateNavigatorProps {
   date: string
@@ -16,23 +18,29 @@ interface DateNavigatorProps {
   shortTitle: string
   view: CalendarView
   isToday: boolean
+  /** Today in the business's time zone ("YYYY-MM-DD"). */
+  today: string
   onMove: (direction: -1 | 1) => void
   onToday: () => void
   onPick: (date: string) => void
 }
 
-/** Opens the native date picker: on desktop browsers a click on the field alone does not. */
-function openPicker(event: MouseEvent<HTMLInputElement>) {
-  try {
-    event.currentTarget.showPicker()
-  } catch {
-    // Not supported or not allowed (e.g. inside a cross-origin frame): the field still works.
+const dayMonth = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' })
+const monthName = new Intl.DateTimeFormat('it-IT', { month: 'long' })
+
+/** "14 – 20 dic", "29 dic – 4 gen" */
+function weekRange(monday: string) {
+  const [from, to] = [fromDateKey(monday), fromDateKey(addDays(monday, 6))]
+  return {
+    from: from.getMonth() === to.getMonth() ? String(from.getDate()) : dayMonth.format(from),
+    to: dayMonth.format(to),
   }
 }
 
 /**
- * ‹ date › Oggi (DEC-041). The date is the heading and also the "Vai alla data" field: a
- * transparent date input covers it, so a tap opens the picker without a separate field.
+ * ‹ date › Oggi (DEC-041). The date is the heading and also the "Vai alla data" button: a tap
+ * opens Turnora's month calendar (DEC-050) instead of the browser's date picker; in the week
+ * view the week shown is coloured.
  */
 export function DateNavigator({
   date,
@@ -40,11 +48,18 @@ export function DateNavigator({
   shortTitle,
   view,
   isToday,
+  today,
   onMove,
   onToday,
   onPick,
 }: DateNavigatorProps) {
-  const { t } = useTranslation('admin')
+  const { t } = useTranslation(['admin', 'common'])
+  const [open, setOpen] = useState(false)
+  const monday = weekStart(date)
+  const pick = (key: string) => {
+    onPick(key)
+    setOpen(false)
+  }
   return (
     <div className="flex items-center gap-1 xl:gap-2">
       <Button
@@ -55,26 +70,55 @@ export function DateNavigator({
       >
         <ChevronLeft aria-hidden="true" className="size-5" />
       </Button>
-      <div className="group relative min-w-0 flex-1 rounded-control has-focus-visible:ring-3 has-focus-visible:ring-primary/25 xl:flex-none">
-        <h2
-          aria-live="polite"
-          className="flex min-h-11 items-center justify-center gap-1 rounded-control border border-border bg-surface px-2 text-[15px] font-semibold transition-colors group-hover:border-ink/60 sm:gap-1.5 sm:px-3 sm:text-base xl:border-transparent xl:bg-transparent xl:text-lg xl:group-hover:border-transparent xl:group-hover:bg-subtle"
-        >
-          <span aria-hidden="true" className="min-w-0 truncate sm:hidden">
-            {shortTitle}
-          </span>
-          <span className="sr-only sm:not-sr-only sm:min-w-0 sm:truncate">{title}</span>
-          <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted" />
+      <Popover.Root open={open} onOpenChange={setOpen}>
+        <h2 aria-live="polite" className="group min-w-0 flex-1 xl:flex-none">
+          <Popover.Trigger className="flex min-h-11 w-full items-center justify-center gap-1 rounded-control border border-border bg-surface px-2 text-[15px] font-semibold transition-colors hover:border-ink/60 data-[state=open]:border-primary data-[state=open]:ring-3 data-[state=open]:ring-primary/25 sm:gap-1.5 sm:px-3 sm:text-base xl:border-transparent xl:bg-transparent xl:text-lg xl:hover:border-transparent xl:hover:bg-subtle">
+            <span aria-hidden="true" className="min-w-0 truncate sm:hidden">
+              {shortTitle}
+            </span>
+            <span className="sr-only sm:not-sr-only sm:min-w-0 sm:truncate">{title}</span>
+            <ChevronDown
+              aria-hidden="true"
+              className="size-4 shrink-0 text-muted transition-transform group-has-data-[state=open]:rotate-180"
+            />
+          </Popover.Trigger>
         </h2>
-        <input
-          type="date"
-          aria-label={t('calendar.goToDate')}
-          value={date}
-          onClick={openPicker}
-          onChange={(event) => event.target.value && onPick(event.target.value)}
-          className="absolute inset-0 size-full cursor-pointer opacity-0"
-        />
-      </div>
+        <Popover.Portal>
+          <Popover.Content
+            align="center"
+            sideOffset={6}
+            collisionPadding={12}
+            aria-label={t('calendar.goToDate')}
+            className="z-[60] w-[min(20rem,calc(100vw-1.5rem))] animate-pop-in rounded-card border border-border bg-surface p-3 shadow-xl"
+          >
+            <LazyMonthCalendar
+              autoFocus
+              selected={fromDateKey(date)}
+              onSelect={(day) => pick(dateKey(day))}
+              today={fromDateKey(today)}
+              band={
+                view === 'week'
+                  ? { from: fromDateKey(monday), to: fromDateKey(addDays(monday, 6)) }
+                  : undefined
+              }
+            />
+            <div className="-mx-3 mt-2 flex items-center justify-between gap-2 border-t border-border px-3 pt-2">
+              <button
+                type="button"
+                onClick={() => pick(today)}
+                className="min-h-9 rounded-control bg-primary-soft px-3 text-sm font-semibold text-primary-text transition-colors hover:bg-subtle"
+              >
+                {t('common:date.today')}
+              </button>
+              {view === 'week' && (
+                <span className="text-sm text-muted">
+                  {t('calendar.weekOf', weekRange(monday))}
+                </span>
+              )}
+            </div>
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
       <Button
         variant="ghost"
         className="shrink-0 px-2.5 sm:px-3"
@@ -308,15 +352,14 @@ export function WeekStrip({ days, selected, today, countOf, onSelect }: WeekStri
       {days.map((day) => {
         const count = countOf(day)
         const isSelected = day === selected
-        const date = shortDateOfKey(day)
+        // Named by its visible text plus the rest: "mer 4 marzo, 1 appuntamento". No
+        // aria-label, which axe flags when it does not contain the visible "mer 4".
+        const month = monthName.format(fromDateKey(day))
         return (
           <button
             key={day}
             type="button"
             aria-pressed={isSelected}
-            aria-label={
-              count > 0 ? t('calendar.dayCount', { date, count }) : t('calendar.dayEmpty', { date })
-            }
             onClick={() => onSelect(day)}
             className={`flex min-h-15 flex-col items-center justify-center gap-0.5 rounded-control border transition-colors ${
               isSelected
@@ -324,8 +367,13 @@ export function WeekStrip({ days, selected, today, countOf, onSelect }: WeekStri
                 : `bg-surface hover:bg-subtle ${day === today ? 'border-primary text-primary-text' : 'border-border text-ink'}`
             }`}
           >
-            <span className="text-xs font-medium capitalize">{weekdayShortOfKey(day)}</span>
-            <span className="text-base leading-none font-bold">{Number(day.slice(8))}</span>
+            <span className="text-xs font-medium capitalize">{weekdayShortOfKey(day)}</span>{' '}
+            <span className="text-base leading-none font-bold">{Number(day.slice(8))}</span>{' '}
+            <span className="sr-only">
+              {count > 0
+                ? t('calendar.dayCount', { date: month, count })
+                : t('calendar.dayEmpty', { date: month })}
+            </span>
             <span
               aria-hidden="true"
               className={`size-1.5 rounded-pill ${count > 0 ? (isSelected ? 'bg-primary-fg' : 'bg-primary') : 'bg-transparent'}`}

@@ -1,8 +1,10 @@
 import '@/styles/fonts-tenant.css'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useParams } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { PageSpinner } from '@/components/ui/PageSpinner'
+import { PortalContainerContext } from '@/components/ui/portalContainer'
 import { isApiError } from '@/services/apiClient'
 import { useTenant } from './tenantApi'
 import { TenantContext } from './tenantContext'
@@ -17,6 +19,8 @@ export default function TenantLayout() {
   const { t } = useTranslation(['booking', 'common'])
   const { data: tenant, isPending, error, refetch, isRefetching } = useTenant(slug)
   useHomeScreenMeta(tenant)
+  // Pop-ups (dropdowns, calendars) mount here, inside the themed root, to keep the brand.
+  const [popupRoot, setPopupRoot] = useState<HTMLDivElement | null>(null)
 
   if (isPending) {
     return <PageSpinner />
@@ -51,7 +55,10 @@ export default function TenantLayout() {
         style={tenantThemeStyle(tenant.brand)}
         className="min-h-screen bg-bg text-ink [&>*]:animate-page-in"
       >
-        <Outlet />
+        <PortalContainerContext value={popupRoot}>
+          <Outlet />
+        </PortalContainerContext>
+        <div ref={setPopupRoot} />
       </div>
     </TenantContext>
   )

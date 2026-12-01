@@ -200,6 +200,7 @@ export default function CalendarPage() {
           shortTitle={shortTitle}
           view={view}
           isToday={date === today}
+          today={today}
           onMove={(direction) => update({ [DATE_PARAM]: addDays(date, direction * step) })}
           onToday={() => update({ [DATE_PARAM]: today })}
           onPick={(picked) => KEY.test(picked) && update({ [DATE_PARAM]: picked })}
