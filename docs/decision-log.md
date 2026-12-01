@@ -1449,3 +1449,178 @@ fornisce (resta nella scheda cliente). Nessuna migrazione.
 Status:
 Approved (Massimo, 25/11/2026)
 ```
+
+```text
+Decision:
+DEC-045 — Correzioni responsive su telefono e tablet
+
+Context:
+Giro sul responsive chiesto da Massimo il 1/12/2026 (screenshot a 320, 390, 768 e 1280 px dello
+stack locale). Problemi trovati: card del cliente nel dettaglio che tagliava email e telefono a
+320 px, consenso privacy della registrazione con la casella nativa piccola, colore del brand in
+un campo da 14 px (zoom su iOS), «Prossimo» che andava a capo in Clienti, campo «Ordine» poco
+chiaro in Staff, percorsi che si sovrapponevano in Piattaforma › Navigazione, vista Settimana del
+calendario illeggibile a 768 px e stretta a 1280 px.
+
+Decision:
+- Dettaglio appuntamento: card del cliente con i tasti «Chiama» e «Scrivi» affiancati (nome
+  accessibile completo) e contatti sotto, che vanno a capo; l'origine sotto il servizio, la pausa
+  sotto l'operatore.
+- Registrazione: casella da 20 px con il testo scritto una volta sola (link compreso).
+- Campi a 16 px dove mancavano (colore del brand), «Posizione nell'elenco» con spiegazione al
+  posto di «Ordine», a capo sicuro su percorsi e contatti lunghi.
+- Calendario, vista Settimana: elenco per giorno sotto 1024 px (scelta di Massimo), griglia da
+  1024 px; la vista Giorno resta griglia da 768 px.
+
+Alternatives:
+Griglia della settimana con scorrimento orizzontale sul tablet (scartata: sette colonne strette
+restano illeggibili).
+
+Consequences:
+Nessun cambiamento all'API.
+
+Status:
+Approved (Massimo, 1/12/2026)
+```
+
+```text
+Decision:
+DEC-046 — Tendine con shadcn/ui (Radix Select, Popover e cmdk)
+
+Context:
+Le select native avevano un aspetto diverso su ogni sistema, voci piccole e nessun dettaglio
+(prezzo, ruolo, fuso). Massimo ha scelto shadcn/ui tra le opzioni proposte (1/12/2026).
+
+Decision:
+- components/ui/Select.tsx: Radix Select nello stile di shadcn/ui, scritto a mano (niente CLI):
+  voci alte 44 px, seconda riga facoltativa, avatar con le iniziali, spunta sulla scelta,
+  animazione pop-in. Il valore non può essere "" (Radix lo usa per «niente scelto»): per «Tutto
+  lo staff» c'è il valore sentinella ALL_STAFF = 'all'. Con react-hook-form si usa Controller.
+- components/ui/Combobox.tsx: Radix Popover + cmdk per le liste lunghe con ricerca.
+  TimeZoneField mostra i fusi europei per città e paese in italiano («Roma (Italia) · UTC+1»,
+  lib/timeZones.ts con Intl.DisplayNames); il valore salvato resta l'id IANA.
+- Usate in: cambio attività, Orari e assenze, filtro operatore del calendario, Impostazioni (fuso
+  e intervallo), nuova attività in Piattaforma, servizio di «Nuovo appuntamento». SelectField
+  (select nativa) è stata rimossa.
+- Popover a z-[60], sopra i dialog (z-50); useModal ignora l'Escape già gestito da Radix
+  (defaultPrevented), così chiude la tendina e non il dialog.
+- Test: polyfill jsdom in src/test/setup.ts (pointer capture, scrollIntoView, ResizeObserver) e
+  helper chooseOption in src/test/select.ts.
+
+Alternatives:
+Componenti scritti da zero (più codice per tastiera, typeahead e screen reader che Radix dà già);
+select nativa con freccia personalizzata (nessun dettaglio nelle voci).
+
+Consequences:
+Tre dipendenze nuove: @radix-ui/react-select, @radix-ui/react-popover, cmdk.
+
+Status:
+Approved (Massimo, 1/12/2026)
+```
+
+```text
+Decision:
+DEC-047 — «Nuovo appuntamento» con giorni e orari liberi
+
+Context:
+Nel dialog l'ora era una select di 65 voci dalle 06:00 alle 22:00, con «occupato» e «fuori
+orario» nelle etichette, e l'ora proposta poteva essere fuori orario. Il passo «Sposta» (DEC-044)
+sceglie già tra gli orari liberi. Prototipo approvato da Massimo («vai procedi», 1/12/2026).
+
+Decision:
+- Stessa scelta di «Sposta»: striscia dei giorni e orari liberi in Mattina e Pomeriggio, ora
+  componenti condivisi (calendar/SlotPicker.tsx: DayStrip, SlotGrid, choiceChip). Il calcolo
+  generico è moveModel.openSlots (durata e pausa del servizio); freeSlots per lo spostamento lo
+  usa con l'appuntamento da ignorare.
+- Il primo orario libero del giorno è già scelto; l'orario toccato resta finché è libero (cambiando
+  giorno, operatore o servizio), altrimenti si passa al primo libero.
+- «Altro orario, anche fuori orario»: campo ora a mano; orario occupato rifiutato, fuori orario
+  con «Inserisci comunque» (come prima). Un punto vuoto cliccato sulla griglia che non è libero
+  apre direttamente questo campo con quell'ora.
+- Bottone «Salva alle 10:15» (o «Scegli un orario»), su una riga anche a 320 px.
+- Servizio con la tendina nuova: durata, prezzo e «solo …» se lo offre una parte dello staff.
+
+Alternatives:
+Tenere la select con le etichette (lunga da scorrere su telefono, e permetteva di scegliere orari
+occupati per poi trovare l'errore).
+
+Consequences:
+timeOptions e nextSlot rimossi. L'API resta l'arbitro (409, fuori orario senza conferma).
+
+Status:
+Approved (Massimo, 1/12/2026)
+```
+
+```text
+Decision:
+DEC-048 — Animazioni di pagine, passi, liste e conferma
+
+Context:
+Massimo ha chiesto animazioni «dove possibile» e ha scelto tre gruppi (1/12/2026): conferma della
+prenotazione, liste e caricamenti, pagine e passi. Non ha scelto i controlli (FAB che si nasconde
+scorrendo, indicatore delle schede).
+
+Decision:
+- Solo CSS (@theme di index.css), niente librerie. Con «riduci movimento» l'animazione dura
+  0,01 ms e senza ritardi: si vede subito lo stato finale.
+- Pagine: dissolvenza di 200 ms all'apertura, solo opacità ([&>*]:animate-page-in nei layout),
+  perché una trasformazione renderebbe relative alla pagina le barre fisse (FAB, barra di
+  salvataggio, barre della prenotazione).
+- Prenotazione online: passo successivo da destra, precedente da sinistra (stato calcolato durante
+  il render), solo sul contenuto e non sulla barra fissa; barra di avanzamento che scorre.
+- Liste: utility animate-stagger, entrata a cascata di 30 ms per elemento fino al decimo.
+- Caricamenti: components/ui/Skeleton.tsx (ListSkeleton, GridSkeleton) con una banda luminosa al
+  posto della rotella; QueryState usa ListSkeleton (role status «Caricamento…»).
+- Conferma della prenotazione: cerchio con rimbalzo, spunta che si disegna (pathLength 1), testo
+  che sale dopo.
+- Playwright gira con reducedMotion 'reduce': axe misura il contrasto sullo stato finale.
+
+Alternatives:
+Framer Motion (peso in più per effetti che il CSS fa già); View Transitions API (supporto da
+abilitare link per link).
+
+Consequences:
+La rotella resta solo per il caricamento delle pagine lazy e delle protezioni d'accesso.
+
+Status:
+Approved (Massimo, 1/12/2026)
+```
+
+```text
+Decision:
+DEC-049 — Pagina principale per le attività con richiesta di demo
+
+Context:
+La homepage era un segnaposto (titolo e una frase). Massimo ha scelto una landing per le
+attività con il modulo «Richiedi una demo» e un riquadro per i clienti, e ha approvato il
+prototipo «Turnora – Homepage, tendine e animazioni» (1/12/2026).
+
+Decision:
+- features/home: titolo con calendario e pagina del cliente disegnati (HeroMock, con i colori
+  dell'attività demo applicati da tenantThemeStyle), «Come funziona», sei funzioni, pagina di
+  esempio, domande frequenti (senza la domanda sul prezzo finché non c'è), «Richiedi una demo» e
+  il riquadro «Hai prenotato in un'attività che usa Turnora?».
+- Modulo demo: react-hook-form + zod, invio a Web3Forms da browser (axios semplice, niente cookie)
+  con campo trappola botcheck. Chiave in VITE_WEB3FORMS_KEY (build arg, pubblica per natura);
+  senza chiave la sezione mostra solo email e telefono. Niente salvataggio nel database.
+- Pagina di esempio da VITE_EXAMPLE_TENANT_SLUG (in sviluppo barberia-demo); senza, non compare.
+- PublicHeader sulla home: fisso in alto, sezioni della pagina da 768 px, «Richiedi una demo» al
+  posto di «Registrati» (i clienti si registrano mentre prenotano).
+- Server: HomePageMeta scrive per «/» titolo, canonical e Open Graph (anteprima nei link
+  condivisi su WhatsApp ed email); index.html ha la descrizione della landing.
+- CSP: https://api.web3forms.com è sempre in connect-src (SecurityHeaders.BuiltInConnectSources).
+  Eccezione voluta alla regola «origini extra solo da configurazione»: il modulo fa parte del
+  prodotto e non deve rompersi se manca una variabile.
+- Informativa privacy: sezione «Richiesta di una demo» e Web3Forms tra i fornitori.
+
+Alternatives:
+Endpoint dell'API che manda l'email con Resend (scartato per ora: Massimo usa Web3Forms per i
+moduli che inviano email, e la quota giornaliera di Resend è già condivisa, TD-009); lasciare la
+home com'era con un link alla registrazione.
+
+Consequences:
+Senza la chiave Web3Forms in produzione il modulo non compare (TD-013).
+
+Status:
+Approved (Massimo, 1/12/2026)
+```

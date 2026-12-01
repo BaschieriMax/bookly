@@ -280,6 +280,30 @@ Priorità:
 Bassa
 ```
 
+```text
+ID: TD-013
+Problema:
+La pagina principale (DEC-049) dipende da due valori di build non ancora impostati in produzione:
+VITE_WEB3FORMS_KEY (modulo «Richiedi una demo») e VITE_EXAMPLE_TENANT_SLUG (pagina di esempio).
+L'informativa privacy ha segnaposto su Web3Forms (sede, garanzie) e sul tempo di conservazione
+delle richieste.
+
+Motivo:
+La chiave Web3Forms va creata da Massimo con la casella che deve ricevere le richieste; l'attività
+di esempio in produzione non esiste ancora (la Barberia Demo c'è solo in sviluppo).
+
+Impatto:
+Senza chiave la sezione mostra solo email e telefono; senza attività di esempio la fascia «Prova
+come la vede un cliente» non compare. Nessun errore.
+
+Soluzione futura:
+Creare la chiave su web3forms.com e un'attività di esempio da Piattaforma, impostare le due
+variabili su Render (docs/deploy.md §9) e fare un rebuild; completare l'informativa con TD-005.
+
+Priorità:
+Media
+```
+
 ## Revisione
 
 Il log si rivede a ogni release e nella manutenzione mensile. Un debito con priorità `Alta` non può restare aperto alla release senza una decisione esplicita di Massimo registrata nel Decision Log.
