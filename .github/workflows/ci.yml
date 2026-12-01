@@ -109,6 +109,9 @@ jobs:
           dotnet-version: 10.0.x
       - name: Build the SPA into the API
         working-directory: apps/web
+        env:
+          # The landing links the demo data's business (DEC-049); no Web3Forms key: email and phone only.
+          VITE_EXAMPLE_TENANT_SLUG: barberia-demo
         run: |
           npm ci
           npm run build

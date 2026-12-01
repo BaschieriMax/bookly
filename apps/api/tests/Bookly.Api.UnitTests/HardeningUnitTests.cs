@@ -24,7 +24,7 @@ public sealed class HardeningUnitTests
             },
             upgradeInsecureRequests: true);
 
-        Assert.Contains("connect-src 'self' https://o1.ingest.de.sentry.io;", csp, StringComparison.Ordinal);
+        Assert.Contains("connect-src 'self' https://api.web3forms.com https://o1.ingest.de.sentry.io;", csp, StringComparison.Ordinal);
         Assert.DoesNotContain("http://insecure.example", csp, StringComparison.Ordinal);
         Assert.DoesNotContain("evil", csp, StringComparison.Ordinal);
         Assert.DoesNotContain("x.example", csp, StringComparison.Ordinal);

@@ -38,7 +38,7 @@
       {
         "title": "A chi li affidiamo",
         "paragraphs": [
-          "Fornitori tecnici che agiscono come sub-responsabili: hosting dell'applicazione [Render — regione da indicare], database [Neon — regione UE da indicare], invio email [Resend — Stati Uniti].",
+          "Fornitori tecnici che agiscono come sub-responsabili: hosting dell'applicazione [Render — regione da indicare], database [Neon — regione UE da indicare], invio email [Resend — Stati Uniti], inoltro delle richieste di demo [Web3Forms].",
           "Per i trasferimenti fuori dallo Spazio Economico Europeo si applicano le garanzie previste dal GDPR (decisione di adeguatezza o clausole contrattuali standard). [Verificare contratti e regioni al momento del rilascio.]",
           "L'attività presso cui prenoti vede i dati della tua prenotazione e i tuoi contatti, per poterti servire e avvisarti."
         ]
@@ -60,6 +60,14 @@
           "Se l'attività ti ha registrato senza account, per accedere ai tuoi dati, correggerli o cancellarli rivolgiti direttamente all'attività, che ne è titolare.",
           "Puoi inoltre chiedere la limitazione del trattamento od opporti, scrivendo a [email privacy]. Per i dati di una prenotazione puoi rivolgerti anche direttamente all'attività.",
           "Hai il diritto di presentare reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it)."
+        ]
+      },
+      {
+        "title": "Richiesta di una demo",
+        "paragraphs": [
+          "Se un'attività chiede una demo dalla pagina principale di Turnora, raccogliamo nome e cognome, nome e tipo dell'attività, telefono, email e l'eventuale messaggio, solo per ricontattarla e organizzare la demo (misure precontrattuali richieste dall'interessato, art. 6.1.b GDPR).",
+          "La richiesta non viene salvata nel database di Turnora: il servizio Web3Forms la inoltra via email alla casella di Turnora. [Verificare sede di Web3Forms e garanzie per il trasferimento dei dati.]",
+          "Conserviamo l'email della richiesta per il tempo necessario a rispondere e, se non segue un accordo, al massimo [12] mesi."
         ]
       },
       {

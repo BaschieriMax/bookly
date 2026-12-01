@@ -9,6 +9,12 @@ COPY apps/web/ ./
 # Optional frontend error tracking (DEC-031): empty = disabled.
 ARG VITE_SENTRY_DSN=
 ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN
+# Landing page (DEC-049): Web3Forms key of the demo form (empty = email and phone only) and the
+# business linked as an example (empty = no example).
+ARG VITE_WEB3FORMS_KEY=
+ENV VITE_WEB3FORMS_KEY=$VITE_WEB3FORMS_KEY
+ARG VITE_EXAMPLE_TENANT_SLUG=
+ENV VITE_EXAMPLE_TENANT_SLUG=$VITE_EXAMPLE_TENANT_SLUG
 RUN npm run build
 
 # 2) Publish the API with the SPA inside wwwroot (single origin, DEC-010)

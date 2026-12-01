@@ -92,6 +92,26 @@ public sealed class HardeningTests(PostgresFixture database) : IDisposable
     }
 
     [Fact]
+    public async Task The_landing_page_gets_its_own_title_and_open_graph_tags()
+    {
+        using var client = ClientWithShell();
+
+        using var response = await client.GetAsync("/");
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains($"<title>{HomePageMeta.Title}</title>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<title>Turnora</title>", html, StringComparison.Ordinal);
+        Assert.Contains("<link rel=\"canonical\" href=\"https://app.bookly.test/\" />", html, StringComparison.Ordinal);
+        Assert.Contains("<meta property=\"og:image\" content=\"https://app.bookly.test/icon-512.png\" />", html, StringComparison.Ordinal);
+        // The rest of the shell is untouched: Turnora's home-screen name and the app script.
+        Assert.Contains("<meta name=\"apple-mobile-web-app-title\" content=\"Turnora\" />", html, StringComparison.Ordinal);
+        Assert.Contains("<script type=\"module\" src=\"/assets/index.js\"></script>", html, StringComparison.Ordinal);
+        Assert.Contains("connect-src 'self' https://api.web3forms.com", response.Headers.GetValues("Content-Security-Policy").Single(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Tenant_pages_point_the_home_screen_icon_to_the_business_icon()
     {
         await using var db = database.CreateDbContext();

@@ -180,8 +180,9 @@ app.MapFallback("/api/{**rest}", () => Results.Problem(
     statusCode: StatusCodes.Status404NotFound,
     title: "Not Found"));
 
-// Public tenant pages get their own title and Open Graph tags (Q4, DEC-031).
+// Public tenant pages get their own title and Open Graph tags (Q4, DEC-031), the landing too (DEC-049).
 app.MapTenantPageMeta();
+app.MapHomePageMeta();
 
 // Client-side routes (/admin, /b/{slug}, ...) are served by the SPA.
 app.MapFallbackToFile("index.html");
