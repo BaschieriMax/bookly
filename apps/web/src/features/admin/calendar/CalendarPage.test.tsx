@@ -84,13 +84,13 @@ describe('CalendarPage', () => {
     )
     expect(requested).toContain('2099-03-02..2099-03-02')
     const dialog = await screen.findByRole('dialog', { name: 'Appuntamento 10:00 – 10:30' })
-    expect(within(dialog).getByRole('link', { name: '333 1234567' })).toHaveAttribute(
+    expect(within(dialog).getByRole('link', { name: 'Chiama Mario Rossi' })).toHaveAttribute(
       'href',
       'tel:3331234567',
     )
-    expect(within(dialog).getByRole('link', { name: 'Chiama Mario Rossi' })).toBeInTheDocument()
+    expect(within(dialog).getByText('333 1234567 · mario@example.test')).toBeInTheDocument()
     expect(within(dialog).getByText('«Sfumatura bassa»')).toBeInTheDocument()
-    expect(within(dialog).getByText('+10 min di pausa')).toBeInTheDocument()
+    expect(within(dialog).getByText('Dopo il servizio 10 min di pausa')).toBeInTheDocument()
     expect(within(dialog).getByText('Taglio · 30 min · 25 €')).toBeInTheDocument()
     // A future appointment is moved or cancelled, not marked (DEC-044).
     expect(within(dialog).queryByRole('button', { name: 'Completato' })).not.toBeInTheDocument()

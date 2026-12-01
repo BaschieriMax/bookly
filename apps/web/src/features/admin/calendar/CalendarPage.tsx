@@ -212,7 +212,9 @@ export default function CalendarPage() {
         {data && staff.length === 0 && <EmptyState>{t('calendar.noStaff')}</EmptyState>}
         {data && staff.length > 0 && (
           <>
-            <div className="flex flex-col gap-4 md:hidden">
+            {/* The week is a list up to 1024 px: on tablets seven columns were too narrow to read
+                (DEC-045). The day keeps the grid from 768 px. */}
+            <div className={`flex flex-col gap-4 ${view === 'week' ? 'lg:hidden' : 'md:hidden'}`}>
               {view === 'week' && (
                 <WeekStrip
                   days={days}
@@ -223,7 +225,7 @@ export default function CalendarPage() {
                 />
               )}
               <Agenda
-                // Phones show one day at a time; the week strip picks it.
+                // Phones and tablets show one day at a time; the week strip picks it.
                 days={view === 'week' ? [date] : days}
                 appointments={appointments}
                 timeOff={timeOff}
@@ -232,7 +234,7 @@ export default function CalendarPage() {
                 onSelect={setSelected}
               />
             </div>
-            <div className="hidden md:block">
+            <div className={view === 'week' ? 'hidden lg:block' : 'hidden md:block'}>
               <TimeGrid
                 columns={columns}
                 hours={data.workingHours}

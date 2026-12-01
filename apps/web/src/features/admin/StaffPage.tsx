@@ -93,7 +93,8 @@ function StaffFormDialog({ member, services, nextOrder, onClose }: StaffFormDial
           type="number"
           inputMode="numeric"
           label={t('staff.fields.sortOrder')}
-          className="max-w-40"
+          hint={t('staff.fields.sortOrderHint')}
+          className="sm:max-w-sm"
           error={message(errors.sortOrder?.message)}
           {...register('sortOrder', { valueAsNumber: true })}
         />

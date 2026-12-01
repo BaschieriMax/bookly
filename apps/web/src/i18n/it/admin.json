@@ -89,9 +89,10 @@
       "displayName": "Nome visibile ai clienti",
       "isActive": "Attivo",
       "isActiveHint": "Se disattivato non riceve nuove prenotazioni.",
-      "sortOrder": "Ordine",
+      "sortOrder": "Posizione nell'elenco",
       "services": "Servizi che offre",
-      "noServices": "Crea prima i servizi nella pagina Servizi."
+      "noServices": "Crea prima i servizi nella pagina Servizi.",
+      "sortOrderHint": "1 = primo. Nella pagina di prenotazione gli operatori compaiono in quest'ordine."
     }
   },
   "schedule": {
@@ -244,9 +245,11 @@
       "originBusiness": "Inserito dall'attività",
       "account": "Cliente con account",
       "addressBook": "In rubrica, senza account",
-      "buffer": "+{{minutes}} min di pausa",
+      "buffer": "Dopo il servizio {{minutes}} min di pausa",
       "call": "Chiama {{name}}",
+      "callShort": "Chiama",
       "email": "Scrivi a {{name}}",
+      "emailShort": "Scrivi",
       "startedTitle": "È iniziato alle {{time}}",
       "startedText": "Segna com'è andata, così la scheda del cliente resta aggiornata.",
       "completedText": "Il servizio è stato svolto.",

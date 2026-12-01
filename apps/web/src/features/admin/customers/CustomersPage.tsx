@@ -207,15 +207,13 @@ function CustomerCards({ items, onOpen }: CustomerListProps) {
               {c.phone && <span className="text-sm text-muted">{c.phone}</span>}
               <span className="text-sm text-muted">
                 {t('customers.appointmentsCount', { count: c.appointments })}
-                {c.nextAppointment && (
-                  <>
-                    {' · '}
-                    <span className="font-semibold text-primary-text">
-                      {t('customers.nextShort', { when: compactDateTime(c.nextAppointment) })}
-                    </span>
-                  </>
-                )}
               </span>
+              {/* Its own line, kept whole: wrapped after the count it split the time (DEC-045). */}
+              {c.nextAppointment && (
+                <span className="text-sm font-semibold whitespace-nowrap text-primary-text">
+                  {t('customers.nextShort', { when: compactDateTime(c.nextAppointment) })}
+                </span>
+              )}
             </span>
             <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted" />
           </button>
