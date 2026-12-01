@@ -89,9 +89,10 @@
       "displayName": "Nome visibile ai clienti",
       "isActive": "Attivo",
       "isActiveHint": "Se disattivato non riceve nuove prenotazioni.",
-      "sortOrder": "Ordine",
+      "sortOrder": "Posizione nell'elenco",
       "services": "Servizi che offre",
-      "noServices": "Crea prima i servizi nella pagina Servizi."
+      "noServices": "Crea prima i servizi nella pagina Servizi.",
+      "sortOrderHint": "1 = primo. Nella pagina di prenotazione gli operatori compaiono in quest'ordine."
     }
   },
   "schedule": {
@@ -134,7 +135,8 @@
       "4": "Giovedì",
       "5": "Venerdì",
       "6": "Sabato"
-    }
+    },
+    "inactive": "Non attivo"
   },
   "settings": {
     "title": "Impostazioni",
@@ -244,9 +246,11 @@
       "originBusiness": "Inserito dall'attività",
       "account": "Cliente con account",
       "addressBook": "In rubrica, senza account",
-      "buffer": "+{{minutes}} min di pausa",
+      "buffer": "Dopo il servizio {{minutes}} min di pausa",
       "call": "Chiama {{name}}",
+      "callShort": "Chiama",
       "email": "Scrivi a {{name}}",
+      "emailShort": "Scrivi",
       "startedTitle": "È iniziato alle {{time}}",
       "startedText": "Segna com'è andata, così la scheda del cliente resta aggiornata.",
       "completedText": "Il servizio è stato svolto.",
@@ -268,21 +272,23 @@
     "move": {
       "title": "Sposta appuntamento",
       "now": "ora {{when}}",
+      "staff": "Operatore",
+      "hint": "{{name}} riceverà un'email con il nuovo orario.",
+      "submit": "Sposta a {{when}}",
+      "preview": "Nuovo orario",
+      "done": "Appuntamento spostato a {{when}}."
+    },
+    "picker": {
       "day": "Giorno",
       "closed": "chiuso",
       "earlier": "Giorni precedenti",
       "later": "Giorni successivi",
-      "staff": "Operatore",
       "slots": "Orari liberi",
       "morning": "Mattina",
       "afternoon": "Pomeriggio",
       "loading": "Cerco gli orari liberi…",
       "noSlots": "Nessun orario libero: prova un altro giorno o un altro operatore.",
-      "hint": "{{name}} riceverà un'email con il nuovo orario.",
-      "pick": "Scegli un orario",
-      "submit": "Sposta a {{when}}",
-      "preview": "Nuovo orario",
-      "done": "Appuntamento spostato a {{when}}."
+      "pick": "Scegli un orario"
     },
     "cancel": {
       "title": "Annulla appuntamento",
@@ -302,11 +308,8 @@
       "title": "Nuovo appuntamento",
       "service": "Servizio",
       "staff": "Operatore",
-      "date": "Giorno",
       "time": "Ora",
       "summary": "{{service}}: dalle {{start}} alle {{end}} con {{staff}}.",
-      "busyOption": "{{time}} · occupato",
-      "outsideOption": "{{time}} · fuori orario",
       "clash": "{{staff}} è occupato dalle {{start}} alle {{end}}. Scegli un altro orario o operatore.",
       "outside": "Fuori dall'orario di lavoro di {{staff}} o durante un'assenza.",
       "outsideConfirm": "Inserisci comunque",
@@ -330,9 +333,12 @@
       "note": "Nota (facoltativa)",
       "notify": "Invia conferma e promemoria via email",
       "noEmail": "Il cliente non ha un'email: nessun invio.",
-      "submit": "Salva appuntamento",
       "done": "Appuntamento inserito.",
-      "noServices": "Prima aggiungi un servizio attivo con almeno un operatore."
+      "noServices": "Prima aggiungi un servizio attivo con almeno un operatore.",
+      "manualOpen": "Altro orario, anche fuori orario",
+      "manualClose": "Torna agli orari liberi",
+      "submitAt": "Salva alle {{time}}",
+      "onlyStaff": "solo {{names}}"
     },
     "filters": {
       "open": "Filtri",
@@ -349,7 +355,8 @@
     "dayCount_other": "{{date}}, {{count}} appuntamenti",
     "dayEmpty": "{{date}}, nessun appuntamento",
     "markedComplete": "Segnato come completato.",
-    "markedNoShow": "Segnato come non presentato."
+    "markedNoShow": "Segnato come non presentato.",
+    "staffCount": "{{count}} operatori"
   },
   "customers": {
     "title": "Clienti",

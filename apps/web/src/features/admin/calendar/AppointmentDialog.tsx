@@ -242,20 +242,6 @@ export function AppointmentDialog({
     <Sheet labelledBy={headingId} onClose={onClose}>
       <div className="flex shrink-0 items-center gap-2 pt-2 pr-3 pl-6 md:pt-4 md:pr-4 md:pl-7">
         <StatusBadge status={appointment.status} />
-        <span className="inline-flex min-w-0 items-center gap-1.5 text-sm text-muted">
-          {appointment.origin === 'Business' ? (
-            <Store aria-hidden="true" className="size-3.5 shrink-0" />
-          ) : (
-            <Globe aria-hidden="true" className="size-3.5 shrink-0" />
-          )}
-          <span className="truncate">
-            {t(
-              appointment.origin === 'Business'
-                ? 'calendar.details.originBusiness'
-                : 'calendar.details.originOnline',
-            )}
-          </span>
-        </span>
         <CloseButton onClose={onClose} className="ml-auto" />
       </div>
 
@@ -284,6 +270,19 @@ export function AppointmentDialog({
               .filter(Boolean)
               .join(' · ')}
           </p>
+          {/* Under the date, not beside the badge: at 320 px the header cut it (DEC-045). */}
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
+            {appointment.origin === 'Business' ? (
+              <Store aria-hidden="true" className="size-3.5 shrink-0" />
+            ) : (
+              <Globe aria-hidden="true" className="size-3.5 shrink-0" />
+            )}
+            {t(
+              appointment.origin === 'Business'
+                ? 'calendar.details.originBusiness'
+                : 'calendar.details.originOnline',
+            )}
+          </p>
         </div>
 
         {banner && (
@@ -300,63 +299,56 @@ export function AppointmentDialog({
           <Avatar name={staffName} tone="neutral" />
           <p className="flex min-w-0 flex-col">
             <span className="text-sm text-muted">{t('calendar.details.staff')}</span>
-            <span className="truncate font-semibold">{staffName}</span>
+            <span className="font-semibold">{staffName}</span>
+            {bufferMinutes > 0 && (
+              <span className="inline-flex items-center gap-1.5 text-sm text-muted">
+                <Clock aria-hidden="true" className="size-3.5 shrink-0" />
+                {t('calendar.details.buffer', { minutes: bufferMinutes })}
+              </span>
+            )}
           </p>
-          {bufferMinutes > 0 && (
-            <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-sm text-muted">
-              <Clock aria-hidden="true" className="size-3.5" />
-              {t('calendar.details.buffer', { minutes: bufferMinutes })}
-            </span>
-          )}
         </div>
 
-        <div className="flex flex-col gap-2 rounded-card border border-border p-4">
+        {/* Name on its own row and the two actions labelled underneath: at 320 px the round
+            buttons beside the name cut it to «France…» (DEC-045). */}
+        <div className="flex flex-col gap-3 rounded-card border border-border p-4">
           <div className="flex items-center gap-3">
             <Avatar name={customer} tone="primary" />
             <p className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate font-semibold">{customer}</span>
+              <span className="font-semibold [overflow-wrap:anywhere]">{customer}</span>
               <span className="text-sm text-muted">
                 {t(hasAccount ? 'calendar.details.account' : 'calendar.details.addressBook')}
               </span>
             </p>
-            {phone && (
-              <a
-                href={telHref(phone)}
-                aria-label={t('calendar.details.call', { name: customer })}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-pill bg-primary-soft text-primary-text transition-colors hover:bg-primary hover:text-primary-fg"
-              >
-                <Phone aria-hidden="true" className="size-5" />
-              </a>
-            )}
-            {email && (
-              <a
-                href={`mailto:${email}`}
-                aria-label={t('calendar.details.email', { name: customer })}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-pill bg-primary-soft text-primary-text transition-colors hover:bg-primary hover:text-primary-fg"
-              >
-                <Mail aria-hidden="true" className="size-5" />
-              </a>
-            )}
           </div>
           {(phone || email) && (
-            <div className="flex flex-wrap gap-x-4 border-t border-border pt-1 text-sm">
-              {phone && (
-                <a
-                  href={telHref(phone)}
-                  className="inline-flex min-h-11 items-center font-semibold text-primary-text underline-offset-4 hover:underline"
-                >
-                  {phone}
-                </a>
-              )}
-              {email && (
-                <a
-                  href={`mailto:${email}`}
-                  className="inline-flex min-h-11 items-center font-semibold break-all text-primary-text underline-offset-4 hover:underline"
-                >
-                  {email}
-                </a>
-              )}
-            </div>
+            <>
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(0,1fr))] gap-2">
+                {phone && (
+                  <a
+                    href={telHref(phone)}
+                    aria-label={t('calendar.details.call', { name: customer })}
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary-soft font-semibold text-primary-text transition-colors hover:bg-primary hover:text-primary-fg"
+                  >
+                    <Phone aria-hidden="true" className="size-4" />
+                    {t('calendar.details.callShort')}
+                  </a>
+                )}
+                {email && (
+                  <a
+                    href={`mailto:${email}`}
+                    aria-label={t('calendar.details.email', { name: customer })}
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary-soft font-semibold text-primary-text transition-colors hover:bg-primary hover:text-primary-fg"
+                  >
+                    <Mail aria-hidden="true" className="size-4" />
+                    {t('calendar.details.emailShort')}
+                  </a>
+                )}
+              </div>
+              <p className="text-sm [overflow-wrap:anywhere] text-muted">
+                {[phone, email].filter(Boolean).join(' · ')}
+              </p>
+            </>
           )}
         </div>
 

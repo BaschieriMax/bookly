@@ -18,7 +18,10 @@ describe('routes', () => {
   it('renders the home page at /', async () => {
     renderApp('/')
     expect(
-      await screen.findByRole('heading', { name: /prenotazioni online per attività locali/i }),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'I clienti prenotano da soli. Tu guardi il calendario.',
+      }),
     ).toBeInTheDocument()
   })
 

@@ -18,6 +18,7 @@ import { useAdminServices, useAdminStaff } from '../adminApi'
 import { AdminPageHeader, EmptyState, PageAction, QueryState } from '../AdminUi'
 import { useActiveMembership } from '../useAdminRole'
 import { Agenda } from './Agenda'
+import { initials } from '@/lib/initials'
 import { AppointmentDialog } from './AppointmentDialog'
 import type { MovePreview } from './moveModel'
 import { useCalendar } from './calendarApi'
@@ -28,6 +29,7 @@ import {
   ViewSwitch,
   WeekStrip,
   type CalendarFilters,
+  ALL_STAFF,
 } from './CalendarControls'
 import {
   dateOf,
@@ -142,8 +144,16 @@ export default function CalendarPage() {
   const staffOptions =
     isOwner && (allStaff?.length ?? 0) > 1
       ? [
-          { value: '', label: t('calendar.allStaff') },
-          ...(allStaff ?? []).map((s) => ({ value: s.id, label: s.displayName })),
+          {
+            value: ALL_STAFF,
+            label: t('calendar.allStaff'),
+            detail: t('calendar.staffCount', { count: allStaff?.length ?? 0 }),
+          },
+          ...(allStaff ?? []).map((s) => ({
+            value: s.id,
+            label: s.displayName,
+            avatar: initials(s.displayName),
+          })),
         ]
       : null
   const filters: CalendarFilters = { staffId, includeCancelled }
@@ -212,7 +222,9 @@ export default function CalendarPage() {
         {data && staff.length === 0 && <EmptyState>{t('calendar.noStaff')}</EmptyState>}
         {data && staff.length > 0 && (
           <>
-            <div className="flex flex-col gap-4 md:hidden">
+            {/* The week is a list up to 1024 px: on tablets seven columns were too narrow to read
+                (DEC-045). The day keeps the grid from 768 px. */}
+            <div className={`flex flex-col gap-4 ${view === 'week' ? 'lg:hidden' : 'md:hidden'}`}>
               {view === 'week' && (
                 <WeekStrip
                   days={days}
@@ -223,7 +235,7 @@ export default function CalendarPage() {
                 />
               )}
               <Agenda
-                // Phones show one day at a time; the week strip picks it.
+                // Phones and tablets show one day at a time; the week strip picks it.
                 days={view === 'week' ? [date] : days}
                 appointments={appointments}
                 timeOff={timeOff}
@@ -232,7 +244,7 @@ export default function CalendarPage() {
                 onSelect={setSelected}
               />
             </div>
-            <div className="hidden md:block">
+            <div className={view === 'week' ? 'hidden lg:block' : 'hidden md:block'}>
               <TimeGrid
                 columns={columns}
                 hours={data.workingHours}

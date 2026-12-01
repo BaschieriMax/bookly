@@ -49,3 +49,9 @@ services:
         sync: false
       - key: Platform__SuperAdminEmails__0
         sync: false
+
+      # --- optional, landing page (DEC-049): Docker build args, a change needs a rebuild ---
+      - key: VITE_WEB3FORMS_KEY
+        sync: false # Web3Forms access key of "Richiedi una demo"; empty = email and phone only
+      - key: VITE_EXAMPLE_TENANT_SLUG
+        sync: false # business linked as an example from the landing; empty = no example

@@ -141,22 +141,23 @@ export default function RegisterPage() {
           {...field('password')}
         />
         <div className="flex flex-col gap-1">
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          {/* Same size as CheckboxField (DEC-045); the link is part of the sentence, said once. */}
+          <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2">
             <input
               type="checkbox"
-              className="size-4 accent-primary"
+              className="mt-0.5 size-5 shrink-0 accent-primary"
               aria-invalid={!!errors.acceptPrivacy}
               {...field('acceptPrivacy')}
             />
             <span>
-              {t('acceptPrivacy')} ·{' '}
+              {t('acceptPrivacyBefore')}
               <Link
                 to={paths.privacy}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-primary-text underline hover:no-underline"
               >
-                {t('privacyLink')}
+                {t('privacyLinkInline')}
                 <NewTabHint />
               </Link>
             </span>

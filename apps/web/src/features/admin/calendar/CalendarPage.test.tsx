@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { AdminAppointment, Calendar } from '@/types/api'
 import { adminStaff, ownerMe, server } from '@/test/server'
 import { renderApp } from '@/test/renderApp'
+import { chooseOption } from '@/test/select'
 
 const ANNA = '22222222-2222-4222-8222-222222222222'
 const LUCA = '33333333-3333-4333-8333-333333333333'
@@ -84,13 +85,13 @@ describe('CalendarPage', () => {
     )
     expect(requested).toContain('2099-03-02..2099-03-02')
     const dialog = await screen.findByRole('dialog', { name: 'Appuntamento 10:00 – 10:30' })
-    expect(within(dialog).getByRole('link', { name: '333 1234567' })).toHaveAttribute(
+    expect(within(dialog).getByRole('link', { name: 'Chiama Mario Rossi' })).toHaveAttribute(
       'href',
       'tel:3331234567',
     )
-    expect(within(dialog).getByRole('link', { name: 'Chiama Mario Rossi' })).toBeInTheDocument()
+    expect(within(dialog).getByText('333 1234567 · mario@example.test')).toBeInTheDocument()
     expect(within(dialog).getByText('«Sfumatura bassa»')).toBeInTheDocument()
-    expect(within(dialog).getByText('+10 min di pausa')).toBeInTheDocument()
+    expect(within(dialog).getByText('Dopo il servizio 10 min di pausa')).toBeInTheDocument()
     expect(within(dialog).getByText('Taglio · 30 min · 25 €')).toBeInTheDocument()
     // A future appointment is moved or cancelled, not marked (DEC-044).
     expect(within(dialog).queryByRole('button', { name: 'Completato' })).not.toBeInTheDocument()
@@ -313,9 +314,7 @@ describe('CalendarPage', () => {
     expect(
       await within(created).findByRole('button', { name: /Mario Rossi/, pressed: true }),
     ).toBeInTheDocument()
-    expect(within(created).getByLabelText('Servizio')).toHaveValue(
-      '11111111-1111-4111-8111-111111111111',
-    )
+    expect(within(created).getByRole('combobox', { name: 'Servizio' })).toHaveTextContent('Taglio')
   })
 
   it('navigates by week and keeps the state in the URL', async () => {
@@ -368,7 +367,7 @@ describe('CalendarPage', () => {
     // Nothing changes on the calendar until "Applica".
     await userEvent.click(await screen.findByRole('button', { name: 'Filtri' }))
     const sheet = await screen.findByRole('dialog', { name: 'Filtri' })
-    await userEvent.selectOptions(within(sheet).getByLabelText('Operatore'), 'Luca')
+    await chooseOption(within(sheet).getByLabelText('Operatore'), 'Luca')
     await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Mostra annullati' }))
     expect(router.state.location.search).not.toContain('operatore')
     await userEvent.click(within(sheet).getByRole('button', { name: 'Applica' }))

@@ -93,7 +93,8 @@ function StaffFormDialog({ member, services, nextOrder, onClose }: StaffFormDial
           type="number"
           inputMode="numeric"
           label={t('staff.fields.sortOrder')}
-          className="max-w-40"
+          hint={t('staff.fields.sortOrderHint')}
+          className="sm:max-w-sm"
           error={message(errors.sortOrder?.message)}
           {...register('sortOrder', { valueAsNumber: true })}
         />
@@ -147,7 +148,7 @@ export default function StaffPage() {
 
       <QueryState isPending={isPending} error={error}>
         {staff?.length === 0 && <EmptyState>{t('staff.empty')}</EmptyState>}
-        <ul className="grid gap-3 lg:grid-cols-2">
+        <ul className="grid animate-stagger gap-3 lg:grid-cols-2">
           {staff?.map((member) => (
             <li
               key={member.id}

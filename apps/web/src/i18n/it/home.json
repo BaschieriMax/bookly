@@ -1,0 +1,145 @@
+{
+  "meta": {
+    "title": "Turnora · Prenotazioni online per barbieri, parrucchieri ed estetiste",
+    "description": "Una pagina di prenotazione con il tuo logo e i tuoi colori: i clienti scelgono servizio, operatore e orario, tu gestisci tutto dal calendario. Dal telefono o dal computer."
+  },
+  "nav": {
+    "label": "Sezioni della pagina",
+    "how": "Come funziona",
+    "features": "Funzioni",
+    "faq": "Domande"
+  },
+  "requestDemo": "Richiedi una demo",
+  "hero": {
+    "eyebrow": "Prenotazioni online per attività su appuntamento",
+    "title": "I clienti prenotano da soli. Tu guardi il calendario.",
+    "lead": "Turnora dà alla tua attività una pagina con il tuo logo e i tuoi colori: i clienti scelgono servizio, operatore e orario a qualsiasi ora, e l'appuntamento compare nel tuo calendario. Dal telefono o dal computer.",
+    "example": "Guarda una pagina di esempio",
+    "audience": "Per barbieri, parrucchieri, estetiste, centri benessere e negozi su appuntamento."
+  },
+  "mock": {
+    "calendar": "Calendario",
+    "calendarDay": "Mercoledì 2 dicembre",
+    "business": "Barberia Demo",
+    "chooseService": "Scegli il servizio",
+    "bookingDay": "Venerdì 4 dicembre",
+    "book": "Prenota ora"
+  },
+  "how": {
+    "title": "Come funziona",
+    "steps": [
+      {
+        "title": "Prepariamo la tua pagina",
+        "text": "Servizi con prezzi e durate, operatori, orari di apertura, logo e colori: la configuriamo insieme."
+      },
+      {
+        "title": "Condividi il link",
+        "text": "Su WhatsApp, Instagram, Google o in vetrina con un QR: i clienti la aprono dal telefono, senza app da installare."
+      },
+      {
+        "title": "Gestisci dal calendario",
+        "text": "Le prenotazioni arrivano da sole; quelle prese al telefono le inserisci tu. Sposti, annulli e segni com'è andata."
+      }
+    ]
+  },
+  "features": {
+    "title": "Tutto quello che serve, niente di più",
+    "lead": "Pensato per chi lavora con le mani occupate: poche schermate, chiare, che funzionano bene anche sul telefono.",
+    "page": {
+      "title": "La tua pagina di prenotazione",
+      "text": "Logo, colori e carattere tuoi. I clienti vedono servizi, prezzi e orari davvero liberi, e ricevono la conferma via email."
+    },
+    "calendar": {
+      "title": "Calendario per operatore",
+      "text": "Giorno o settimana, una colonna per chi lavora. Sposti un appuntamento scegliendo tra gli orari liberi."
+    },
+    "phone": {
+      "title": "Anche gli appuntamenti al telefono",
+      "text": "Li inserisci in pochi tocchi; il cliente resta nella tua rubrica e la prossima volta lo ritrovi cercandolo."
+    },
+    "email": {
+      "title": "Email automatiche",
+      "text": "Conferma al cliente, avviso se sposti o annulli, e un'email a te per ogni nuova prenotazione online."
+    },
+    "hours": {
+      "title": "Orari, pause e assenze",
+      "text": "Fasce per ogni giorno, pausa dopo ogni servizio e ferie: Turnora propone solo gli orari in cui ci sei."
+    },
+    "safe": {
+      "title": "Dati al sicuro",
+      "text": "Copia del database ogni notte, accesso solo per te e il tuo staff, strumenti per le richieste privacy dei clienti."
+    }
+  },
+  "example": {
+    "title": "Prova come la vede un cliente",
+    "text": "Una pagina di esempio, con servizi e orari finti: puoi arrivare fino all'ultimo passo.",
+    "open": "Apri la pagina di esempio"
+  },
+  "faq": {
+    "title": "Domande frequenti",
+    "items": [
+      {
+        "q": "Devo installare qualcosa?",
+        "a": "No: Turnora funziona dal browser, su telefono, tablet e computer. Chi vuole può aggiungerlo alla schermata Home come un'app."
+      },
+      {
+        "q": "I clienti devono creare un account?",
+        "a": "Per prenotare online sì, bastano nome, email e una password. Chi ti chiama o passa in negozio lo inserisci tu, senza account."
+      },
+      {
+        "q": "Cosa succede se un cliente disdice?",
+        "a": "Può disdire online fino al limite che scegli tu (per esempio 12 ore prima); l'orario torna libero e ti arriva un'email."
+      },
+      {
+        "q": "Posso usarlo con più operatori?",
+        "a": "Sì: ogni operatore ha i suoi orari, le sue assenze e i servizi che offre. Il cliente può sceglierne uno o lasciare «Qualsiasi»."
+      }
+    ]
+  },
+  "demo": {
+    "title": "Richiedi una demo",
+    "lead": "Ti mostro Turnora con i servizi della tua attività, in negozio o in videochiamata. Nessun impegno.",
+    "emailLabel": "Scrivi a {{email}}",
+    "phoneLabel": "Chiama il {{phone}}",
+    "contactOnly": "Scrivimi o chiamami: ti rispondo in giornata e fissiamo la demo quando ti è comodo.",
+    "writeEmail": "Scrivi un'email",
+    "call": "Chiama",
+    "fields": {
+      "name": "Nome e cognome",
+      "business": "Nome dell'attività",
+      "kind": "Che attività hai?",
+      "phone": "Telefono",
+      "email": "Email",
+      "message": "Messaggio",
+      "messageHint": "Facoltativo: quante persone lavorano con te, come prendi oggi gli appuntamenti.",
+      "consentBefore": "Acconsento a essere ricontattato per la demo, come spiegato nell'",
+      "consentLink": "informativa privacy"
+    },
+    "kinds": {
+      "barber": "Barbiere",
+      "hairdresser": "Parrucchiere",
+      "beautician": "Estetista",
+      "wellness": "Centro benessere",
+      "other": "Altro"
+    },
+    "errors": {
+      "required": "Campo obbligatorio.",
+      "email": "Indirizzo email non valido.",
+      "phone": "Numero di telefono non valido.",
+      "consent": "Serve il consenso per poterti ricontattare.",
+      "send": "Invio non riuscito. Riprova, oppure scrivimi o chiamami."
+    },
+    "submit": "Invia la richiesta",
+    "sending": "Invio in corso…",
+    "note": "La richiesta arriva via email: nessun account da creare.",
+    "subject": "Richiesta demo Turnora: {{business}}",
+    "thanksTitle": "Grazie, {{name}}!",
+    "thanksText": "Ho ricevuto la richiesta: ti ricontatto per fissare la demo.",
+    "again": "Invia un'altra richiesta"
+  },
+  "customers": {
+    "title": "Hai prenotato in un'attività che usa Turnora?",
+    "text": "Accedi per vedere i tuoi appuntamenti o disdirli.",
+    "link": "I tuoi appuntamenti"
+  }
+}

@@ -16,15 +16,30 @@ const signedInAs = (me: MeResponse) =>
   server.use(http.get('/api/auth/me', () => HttpResponse.json(me)))
 
 describe('navigation between areas', () => {
-  it('offers login and sign-up on the landing page', async () => {
+  it('offers login and a demo on the landing page, sign-up elsewhere (DEC-049)', async () => {
     renderApp('/')
 
     const menu = await screen.findByRole('navigation', { name: 'Menu del sito' })
     expect(within(menu).getByRole('link', { name: 'Accedi' })).toHaveAttribute('href', '/login')
+    expect(within(menu).getByRole('link', { name: 'Richiedi una demo' })).toHaveAttribute(
+      'href',
+      '#demo',
+    )
+    expect(within(menu).queryByRole('link', { name: 'Registrati' })).not.toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Sezioni della pagina' })).toBeInTheDocument()
+  })
+
+  it('offers login and sign-up on the other public pages', async () => {
+    renderApp('/privacy')
+
+    const menu = await screen.findByRole('navigation', { name: 'Menu del sito' })
     expect(within(menu).getByRole('link', { name: 'Registrati' })).toHaveAttribute(
       'href',
       '/registrati',
     )
+    expect(
+      screen.queryByRole('navigation', { name: 'Sezioni della pagina' }),
+    ).not.toBeInTheDocument()
   })
 
   it('shows a signed-in owner the way to their areas from the landing page', async () => {

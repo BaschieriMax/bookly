@@ -294,6 +294,19 @@ Mai rinominare o eliminare una colonna nello stesso rilascio che smette di usarl
 | Deploy hook | Render → Settings → Regenerate → GitHub `RENDER_DEPLOY_HOOK_URL` |
 | `BACKUP_PASSPHRASE` | Nuova frase nel password manager e su GitHub. I backup già fatti restano cifrati con la vecchia: conservala finché non scadono (30 giorni) |
 
+### Pagina principale: modulo demo e pagina di esempio (DEC-049)
+La pagina principale (`/`) presenta Turnora alle attività. Due variabili facoltative, lette al
+build come `VITE_SENTRY_DSN` (Render le passa al build Docker: dopo una modifica serve
+**Save, rebuild, and deploy**):
+
+| Variabile | Valore | Se manca |
+|---|---|---|
+| `VITE_WEB3FORMS_KEY` | access key di <https://web3forms.com> creata con la casella che deve ricevere le richieste | la sezione «Richiedi una demo» mostra solo email e telefono |
+| `VITE_EXAMPLE_TENANT_SLUG` | slug di un'attività attiva da mostrare come esempio (per esempio una barberia demo creata da Piattaforma) | la fascia «Prova come la vede un cliente» e il pulsante «Guarda una pagina di esempio» non compaiono |
+
+La CSP consente già `https://api.web3forms.com` in `connect-src`: non serve
+`Security__ExtraConnectSources` per il modulo.
+
 ### Error tracking (facoltativo, DEC-031)
 Crea un progetto su Sentry (regione EU) e imposta su Render `Sentry__Dsn`, `Sentry__Environment=production`,
 `Security__ExtraConnectSources__0=https://o<id>.ingest.de.sentry.io` e, per il frontend,

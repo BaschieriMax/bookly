@@ -25,7 +25,10 @@ test('the owner enters a phone booking for a new customer from the calendar', as
   const dialog = page.getByRole('dialog', { name: 'Nuovo appuntamento' })
   await expect(dialog.getByRole('button', { pressed: true }).first()).toBeVisible()
 
-  await dialog.getByLabel('Ora').selectOption('09:00')
+  // DEC-047: the free times of the day, the first one already chosen.
+  const nine = dialog.getByRole('group', { name: 'Mattina' }).getByRole('button', { name: '09:00' })
+  await nine.click()
+  await expect(nine).toHaveAttribute('aria-pressed', 'true')
   await expect(dialog.getByText(/Fuori dall'orario/)).toBeHidden()
   await expect(dialog.getByRole('alert')).toBeHidden()
 
@@ -39,7 +42,7 @@ test('the owner enters a phone booking for a new customer from the calendar', as
   // not caused by a single element. The check runs on Chromium and WebKit.
   if (browserName !== 'firefox') await expectAccessible(page)
 
-  await dialog.getByRole('button', { name: 'Salva appuntamento' }).click()
+  await dialog.getByRole('button', { name: 'Salva alle 09:00' }).click()
   await expect(page.getByText('Appuntamento inserito.').first()).toBeVisible()
   await expect(dialog).toBeHidden()
   // The grid (desktop) or the agenda (phone) lists it; the other one is hidden.

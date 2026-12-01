@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { bookingPath, paths } from '@/app/paths'
 import { BrandMark } from '@/components/layout/BrandMark'
-import { PageSpinner } from '@/components/ui/PageSpinner'
+import { ListSkeleton } from '@/components/ui/Skeleton'
 import { formatDuration, formatPrice } from '@/lib/format'
 import { useServices } from './tenantApi'
 import { useCurrentTenant } from './tenantContext'
@@ -60,8 +60,8 @@ export default function TenantPage() {
         <h2 id="services-title" className="mb-2 font-tenant-heading text-4xl leading-tight">
           {t('chooseService')}
         </h2>
-        {isPending && <PageSpinner />}
-        <ul className="flex flex-col">
+        {isPending && <ListSkeleton rows={4} />}
+        <ul className="flex animate-stagger flex-col">
           {services?.map((service) => (
             <li key={service.id}>
               <Link

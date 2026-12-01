@@ -1,15 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ExternalLink } from 'lucide-react'
 import { useId } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { z } from 'zod'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { SaveBar } from '@/components/ui/SaveBar'
-import { SelectField } from '@/components/ui/SelectField'
+import { Select } from '@/components/ui/Select'
 import { TextField } from '@/components/ui/TextField'
+import { TimeZoneField } from '@/components/ui/TimeZoneField'
 import type { TenantSettings } from '@/types/api'
 import { useSaveTenantSettings, useTenantSettings } from './adminApi'
 import { adminErrorMessage } from './adminErrors'
@@ -19,12 +20,6 @@ import { tenantPath } from '@/app/paths'
 import { NewTabHint } from '@/components/ui/NewTabHint'
 
 const SLOT_INTERVALS = [5, 10, 15, 20, 30, 45, 60, 90, 120] as const
-
-/** European zones first: Bookly targets Italian businesses, but any IANA zone is valid. */
-function timeZoneOptions(current: string): string[] {
-  const all = Intl.supportedValuesOf('timeZone').filter((z) => z.startsWith('Europe/'))
-  return all.includes(current) ? all : [current, ...all]
-}
 
 const schema = z.object({
   name: requiredText(120),
@@ -48,6 +43,7 @@ function SettingsForm({ settings }: { settings: TenantSettings }) {
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isDirty },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -86,10 +82,16 @@ function SettingsForm({ settings }: { settings: TenantSettings }) {
             error={message(errors.phone?.message)}
             {...register('phone')}
           />
-          <SelectField
-            label={t('settings.fields.timeZone')}
-            options={timeZoneOptions(settings.timeZone).map((z) => ({ value: z, label: z }))}
-            {...register('timeZone')}
+          <Controller
+            control={control}
+            name="timeZone"
+            render={({ field }) => (
+              <TimeZoneField
+                label={t('settings.fields.timeZone')}
+                value={field.value}
+                onValueChange={field.onChange}
+              />
+            )}
           />
         </div>
         <TextField
@@ -110,13 +112,20 @@ function SettingsForm({ settings }: { settings: TenantSettings }) {
             error={message(errors.cancellationWindowHours?.message)}
             {...register('cancellationWindowHours', { valueAsNumber: true })}
           />
-          <SelectField
-            label={t('settings.fields.slotIntervalMinutes')}
-            options={SLOT_INTERVALS.map((m) => ({
-              value: String(m),
-              label: t('settings.minutes', { count: m }),
-            }))}
-            {...register('slotIntervalMinutes', { valueAsNumber: true })}
+          <Controller
+            control={control}
+            name="slotIntervalMinutes"
+            render={({ field }) => (
+              <Select
+                label={t('settings.fields.slotIntervalMinutes')}
+                value={String(field.value)}
+                onValueChange={(value) => field.onChange(Number(value))}
+                items={SLOT_INTERVALS.map((m) => ({
+                  value: String(m),
+                  label: t('settings.minutes', { count: m }),
+                }))}
+              />
+            )}
           />
           <TextField
             type="number"

@@ -1,16 +1,7 @@
 import { ChevronLeft, X } from 'lucide-react'
 import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-
-/** "Luca Bianchi" → "LB", "Barbiere 2" → "B2": the round avatar of people without a photo. */
-function initials(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('')
-}
+import { initials } from '@/lib/initials'
 
 export function Avatar({ name, tone }: { name: string; tone: 'primary' | 'neutral' }) {
   return (

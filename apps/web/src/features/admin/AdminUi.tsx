@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
-import { PageSpinner } from '@/components/ui/PageSpinner'
+import { ListSkeleton } from '@/components/ui/Skeleton'
 import { isApiError } from '@/services/apiClient'
 
 interface AdminPageHeaderProps {
@@ -91,7 +91,7 @@ export function QueryState({ isPending, error, children }: QueryStateProps) {
     )
   }
 
-  if (isPending) return <PageSpinner />
+  if (isPending) return <ListSkeleton />
   return <>{children}</>
 }
 

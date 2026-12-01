@@ -58,7 +58,8 @@ export default function NavigationAdminPage() {
                       <Icon aria-hidden="true" className="size-5 shrink-0 text-muted" />
                       <div className="flex min-w-0 flex-1 flex-col">
                         <span className="font-medium">{label}</span>
-                        <span className="text-xs text-muted">
+                        {/* Long routes wrap: at 390 px «/admin/impostazioni» ran under the checkbox. */}
+                        <span className="text-xs [overflow-wrap:anywhere] text-muted">
                           {item.route} · {t('navigation.roles', { roles: item.roles.join(', ') })}
                         </span>
                       </div>

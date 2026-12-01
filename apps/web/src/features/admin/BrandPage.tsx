@@ -160,7 +160,8 @@ function ColorPicker({
             type="color"
             value={effective}
             onChange={(event) => pick(event.target.value)}
-            className={`h-11 w-16 cursor-pointer p-1 ${fieldClass()}`}
+            // 16 px: below that iOS Safari zooms the page when the field gets focus (DEC-045).
+            className={`h-11 w-16 cursor-pointer p-1 text-base ${fieldClass()}`}
           />
         </label>
         <TextField

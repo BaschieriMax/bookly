@@ -111,19 +111,64 @@ async function openDialog() {
 }
 
 describe('NewAppointmentDialog', () => {
-  it('flags busy and out-of-hours times and books an account customer after confirmation', async () => {
+  it('offers the free times of the day and preselects the first one (DEC-047)', async () => {
     const posted = arrange()
     const dialog = await openDialog()
-    const time = within(dialog).getByLabelText('Ora')
 
-    await userEvent.selectOptions(time, '10:15')
-    expect(within(dialog).getByRole('option', { name: '10:15 · occupato' })).toBeInTheDocument()
+    // Barbiere 1 works 09:00–13:00; 10:00–10:40 is taken (30 min + 10 of buffer).
+    const slots = within(dialog).getByRole('region', { name: /Orari liberi/ })
+    const morning = within(slots).getByRole('group', { name: 'Mattina' })
+    expect(
+      within(morning)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['09:00', '09:15', '10:45', '11:00', '11:15', '11:30', '11:45', '12:00', '12:15'])
+    expect(within(morning).getByRole('button', { name: '09:00' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(within(dialog).getByText('Taglio: dalle 09:00 alle 09:30 con Barbiere 1.')).toBeVisible()
+
+    await userEvent.click(within(morning).getByRole('button', { name: '11:15' }))
+    expect(within(morning).getByRole('button', { name: '11:15' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    await userEvent.type(within(dialog).getByRole('searchbox', { name: /Cerca cliente/ }), 'ross')
+    await userEvent.click(await within(dialog).findByRole('button', { name: /Mario Rossi/ }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salva alle 11:15' }))
+
+    expect((await screen.findAllByText('Appuntamento inserito.'))[0]).toBeInTheDocument()
+    expect(posted).toEqual([
+      expect.objectContaining({ date: '2099-03-02', time: '11:15', allowOutsideHours: false }),
+    ])
+  })
+
+  it('takes another time from "Altro orario": busy is refused, out of hours after confirmation', async () => {
+    const posted = arrange()
+    const dialog = await openDialog()
+
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Altro orario, anche fuori orario' }),
+    )
+    const time = within(dialog).getByLabelText('Ora')
+    expect(time).toHaveValue('09:00')
+    // No free time stays chosen while typing one.
+    expect(within(dialog).getByRole('button', { name: '09:00' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+
+    await userEvent.clear(time)
+    await userEvent.type(time, '10:15')
     expect(within(dialog).getByRole('alert')).toHaveTextContent(
       'Barbiere 1 è occupato dalle 10:00 alle 10:40',
     )
-    expect(within(dialog).getByRole('button', { name: 'Salva appuntamento' })).toBeDisabled()
+    expect(within(dialog).getByRole('button', { name: 'Salva alle 10:15' })).toBeDisabled()
 
-    await userEvent.selectOptions(time, '14:00')
+    await userEvent.clear(time)
+    await userEvent.type(time, '14:00')
     expect(
       within(dialog).getByText(/Fuori dall'orario di lavoro di Barbiere 1/),
     ).toBeInTheDocument()
@@ -137,11 +182,11 @@ describe('NewAppointmentDialog', () => {
     expect(mario).toHaveAttribute('aria-pressed', 'true')
 
     // Not confirmed yet: nothing is sent.
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Salva appuntamento' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salva alle 14:00' }))
     expect(posted).toHaveLength(0)
 
     await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Inserisci comunque' }))
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Salva appuntamento' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salva alle 14:00' }))
 
     expect((await screen.findAllByText('Appuntamento inserito.'))[0]).toBeInTheDocument()
     expect(posted).toEqual([
@@ -158,6 +203,19 @@ describe('NewAppointmentDialog', () => {
         allowOutsideHours: true,
       },
     ])
+  })
+
+  it('goes back to the free times from "Altro orario"', async () => {
+    arrange()
+    const dialog = await openDialog()
+
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Altro orario, anche fuori orario' }),
+    )
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Torna agli orari liberi' }))
+
+    expect(within(dialog).queryByLabelText('Ora')).not.toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Salva alle 09:00' })).toBeEnabled()
   })
 
   it('validates a new customer prefilled from the search and sends no email without an address', async () => {
@@ -177,7 +235,7 @@ describe('NewAppointmentDialog', () => {
     expect(within(dialog).getByLabelText('Cognome')).toHaveValue('Bianchi')
     const phone = within(dialog).getByLabelText('Telefono')
     await userEvent.type(phone, '12')
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Salva appuntamento' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salva alle 09:00' }))
     expect(within(dialog).getByText('Numero di telefono non valido.')).toBeInTheDocument()
     expect(posted).toHaveLength(0)
 
@@ -189,7 +247,7 @@ describe('NewAppointmentDialog', () => {
       within(dialog).getByText("Il cliente non ha un'email: nessun invio."),
     ).toBeInTheDocument()
     await userEvent.type(within(dialog).getByLabelText('Nota (facoltativa)'), 'Prima volta')
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Salva appuntamento' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salva alle 09:00' }))
 
     expect((await screen.findAllByText('Appuntamento inserito.'))[0]).toBeInTheDocument()
     expect(posted[0]).toMatchObject({
@@ -207,7 +265,7 @@ describe('NewAppointmentDialog', () => {
     const posted = arrange()
     const dialog = await openDialog()
 
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Salva appuntamento' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salva alle 09:00' }))
 
     expect(
       within(dialog).getByText('Scegli un cliente o inseriscine uno nuovo.'),
@@ -237,7 +295,7 @@ describe('NewAppointmentDialog', () => {
     expect(within(dialog).getByRole('button', { name: 'Barbiere 1', pressed: true })).toBeVisible()
   })
 
-  it('shows a spinner, not the "add a service" hint, while the services are loading', async () => {
+  it('shows a placeholder, not the "add a service" hint, while the services are loading', async () => {
     let release = () => {}
     arrange({ servicesReady: new Promise<void>((resolve) => (release = resolve)) })
     await userEvent.click(
@@ -247,7 +305,7 @@ describe('NewAppointmentDialog', () => {
 
     expect(within(dialog).getByRole('status')).toHaveTextContent('Caricamento…')
     expect(within(dialog).queryByText(/Prima aggiungi un servizio/)).not.toBeInTheDocument()
-    expect(within(dialog).getByRole('button', { name: 'Salva appuntamento' })).toBeDisabled()
+    expect(within(dialog).getByRole('button', { name: 'Scegli un orario' })).toBeDisabled()
 
     release()
     expect(

@@ -19,10 +19,16 @@ public sealed class SecurityOptions
 /// </summary>
 public static class SecurityHeaders
 {
+    /// <summary>
+    /// Origins the SPA always calls besides its own (DEC-049): Web3Forms receives the landing's
+    /// "Richiedi una demo" form and emails it. Part of the product, so not left to configuration.
+    /// </summary>
+    public static readonly string[] BuiltInConnectSources = ["https://api.web3forms.com"];
+
     public static string BuildContentSecurityPolicy(SecurityOptions options, bool upgradeInsecureRequests)
     {
         var extra = options.ExtraConnectSources.Where(IsOrigin).Select(v => new Uri(v).GetLeftPart(UriPartial.Authority));
-        var connect = string.Join(' ', new[] { "'self'" }.Concat(extra));
+        var connect = string.Join(' ', new[] { "'self'" }.Concat(BuiltInConnectSources).Concat(extra).Distinct(StringComparer.OrdinalIgnoreCase));
         var directives = new List<string>
         {
             "default-src 'self'",

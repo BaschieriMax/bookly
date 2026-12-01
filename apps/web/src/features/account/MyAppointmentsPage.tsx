@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
-import { PageSpinner } from '@/components/ui/PageSpinner'
+import { ListSkeleton } from '@/components/ui/Skeleton'
 import { formatDuration, formatPrice, longDate, timeOf } from '@/lib/format'
 import { isApiError } from '@/services/apiClient'
 import type { MyAppointment } from '@/types/api'
@@ -74,7 +74,7 @@ export default function MyAppointmentsPage() {
         ))}
       </div>
 
-      {isPending && <PageSpinner />}
+      {isPending && <ListSkeleton rows={2} rowClass="h-36" />}
       {isError && <p className="text-danger">{t('common:errors.generic')}</p>}
       {data?.length === 0 && (
         <p className="rounded-card border border-border bg-surface p-6 text-center text-muted">
@@ -82,7 +82,7 @@ export default function MyAppointmentsPage() {
         </p>
       )}
 
-      <ul className="flex flex-col gap-4">
+      <ul className="flex animate-stagger flex-col gap-4">
         {data?.map((appointment) => (
           <li key={appointment.id}>
             <AppointmentCard appointment={appointment} onCancel={() => setToCancel(appointment)} />

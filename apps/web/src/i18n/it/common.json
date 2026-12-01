@@ -30,5 +30,9 @@
     "text": "Riprova tra poco. Se il problema continua, contatta il supporto."
   },
   "unsavedChanges": "Modifiche non salvate",
-  "discardChanges": "Annulla"
+  "discardChanges": "Annulla",
+  "timeZone": {
+    "search": "Cerca città o paese",
+    "empty": "Nessun fuso orario trovato"
+  }
 }

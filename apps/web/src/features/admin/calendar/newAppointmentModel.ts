@@ -7,24 +7,8 @@ import { dateOf, isCancelled, minutesOf, timeOffOnDay, workingIntervals } from '
  */
 
 export const SLOT_STEP = 15
-const FIRST_SLOT = 6 * 60
-const LAST_SLOT = 22 * 60
-
 export const toTime = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
-
-/** Start times offered in the time select, every 15 minutes from 06:00 to 22:00. */
-export function timeOptions(): string[] {
-  const options: string[] = []
-  for (let m = FIRST_SLOT; m <= LAST_SLOT; m += SLOT_STEP) options.push(toTime(m))
-  return options
-}
-
-/** Rounded up to the next quarter of an hour (and within the offered range). */
-export function nextSlot(minutes: number): number {
-  const rounded = Math.ceil(minutes / SLOT_STEP) * SLOT_STEP
-  return Math.min(Math.max(rounded, FIRST_SLOT), LAST_SLOT)
-}
 
 export interface SlotInput {
   calendar: Calendar | undefined

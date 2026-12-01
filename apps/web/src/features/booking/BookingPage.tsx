@@ -1,11 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Check, ChevronRight, Info, Scissors, User } from 'lucide-react'
+import { ChevronRight, Info, Scissors, User } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/Button'
-import { PageSpinner } from '@/components/ui/PageSpinner'
+import { GridSkeleton, ListSkeleton } from '@/components/ui/Skeleton'
 import { authKeys } from '@/features/auth/authApi'
 import { useMe } from '@/features/auth/useMe'
 import { useAvailableDays, useServices, useSlots } from '@/features/tenant/tenantApi'
@@ -55,6 +55,20 @@ export default function BookingPage() {
   }
 
   const step = !service ? 1 : !start ? 2 : 3
+  // The next step slides in from the right, the previous one from the left (DEC-048); the
+  // first one only fades in with the page. State adjusted while rendering, no effect needed.
+  const [shownStep, setShownStep] = useState(step)
+  const [direction, setDirection] = useState<'forward' | 'back' | null>(null)
+  if (step !== shownStep) {
+    setShownStep(step)
+    setDirection(step > shownStep ? 'forward' : 'back')
+  }
+  const stepMotion =
+    direction === 'forward'
+      ? 'animate-step-forward'
+      : direction === 'back'
+        ? 'animate-step-back'
+        : ''
   const stepLabel = [t('stepService'), t('stepSchedule'), t('stepConfirm')][step - 1]
   const backTo = step === 1 ? `/b/${tenant.slug}` : undefined
 
@@ -63,7 +77,8 @@ export default function BookingPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-3xl flex-col">
+    // overflow-x-clip: the sliding step must not widen the page for a moment.
+    <div className="mx-auto flex min-h-screen max-w-3xl flex-col overflow-x-clip">
       <TenantHeader
         tenant={tenant}
         backTo={backTo ?? `/b/${tenant.slug}/prenota`}
@@ -78,20 +93,22 @@ export default function BookingPage() {
         className="h-[3px] bg-border"
       >
         <div
-          className="h-full bg-primary transition-[width]"
+          className="h-full bg-primary transition-[width] duration-300 ease-out"
           style={{ width: `${(step / 3) * 100}%` }}
         />
       </div>
 
-      {isPending && <PageSpinner />}
+      {isPending && <ListSkeleton rows={4} className="px-5 py-6 sm:px-8" />}
       {services && step === 1 && (
         <ServiceStep
+          className={stepMotion}
           services={services}
           onPick={(id) => update({ servizio: id, operatore: null, data: null, ora: null })}
         />
       )}
       {service && step === 2 && (
         <ScheduleStep
+          className={stepMotion}
           tenant={tenant}
           service={service}
           staffId={staffId}
@@ -104,6 +121,7 @@ export default function BookingPage() {
       )}
       {service && start && step === 3 && (
         <ConfirmStep
+          className={stepMotion}
           tenant={tenant}
           service={service}
           staffId={staffId}
@@ -119,15 +137,17 @@ export default function BookingPage() {
 function ServiceStep({
   services,
   onPick,
+  className,
 }: {
   services: PublicService[]
   onPick: (id: string) => void
+  className: string
 }) {
   const { t } = useTranslation('booking')
   return (
-    <section className="flex flex-col gap-2 px-5 py-6 sm:px-8">
+    <section className={`flex flex-col gap-2 px-5 py-6 sm:px-8 ${className}`}>
       <h1 className="mb-2 font-tenant-heading text-4xl leading-tight">{t('chooseService')}</h1>
-      <ul className="flex flex-col">
+      <ul className="flex animate-stagger flex-col">
         {services.map((service) => (
           <li key={service.id}>
             <button
@@ -181,8 +201,11 @@ const chipBase = 'min-h-11 rounded-pill border px-4 text-[15px] font-semibold'
 const chipOn = 'border-primary bg-primary text-primary-fg'
 const chipOff = 'border-border-strong bg-surface text-ink hover:bg-subtle'
 const sectionLabel = 'mb-2.5 text-[13px] font-semibold tracking-[0.14em] text-primary-text'
+const slotGrid = 'grid grid-cols-3 gap-2 sm:grid-cols-5'
 
 interface ScheduleStepProps {
+  /** Slide of the step (DEC-048), on the content only: the bottom bar is fixed. */
+  className: string
   tenant: PublicTenant
   service: PublicService
   staffId: string | null
@@ -194,6 +217,7 @@ interface ScheduleStepProps {
 }
 
 function ScheduleStep({
+  className,
   tenant,
   service,
   staffId,
@@ -229,7 +253,7 @@ function ScheduleStep({
 
   return (
     <>
-      <div className="flex flex-1 flex-col gap-6 px-5 pt-5 pb-36 sm:px-8">
+      <div className={`flex flex-1 flex-col gap-6 px-5 pt-5 pb-36 sm:px-8 ${className}`}>
         <ServiceSummary service={service} onChange={onChangeService} />
 
         <fieldset>
@@ -287,12 +311,15 @@ function ScheduleStep({
             )}
           </div>
           {!date && <p className="text-muted">{t('pickDay')}</p>}
-          {date && slots.isPending && <PageSpinner />}
+          {date && slots.isPending && (
+            <GridSkeleton className={slotGrid} cells={10} cellClass="h-12" />
+          )}
           {date && slots.isSuccess && slotList.length === 0 && (
             <p className="text-muted">{t('noTimes')}</p>
           )}
           {slotList.length > 0 && (
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+            // A new day or staff member plays the cascade again (DEC-048).
+            <div key={selectionKey} className={`${slotGrid} animate-stagger`}>
               {slotList.map((slot) => (
                 <button
                   key={slot.start}
@@ -333,6 +360,7 @@ function ScheduleStep({
 }
 
 interface ConfirmStepProps {
+  className: string
   tenant: PublicTenant
   service: PublicService
   staffId: string | null
@@ -341,7 +369,15 @@ interface ConfirmStepProps {
   onBooked: (appointment: MyAppointment) => void
 }
 
-function ConfirmStep({ tenant, service, staffId, start, onSlotTaken, onBooked }: ConfirmStepProps) {
+function ConfirmStep({
+  className,
+  tenant,
+  service,
+  staffId,
+  start,
+  onSlotTaken,
+  onBooked,
+}: ConfirmStepProps) {
   const { t } = useTranslation(['booking', 'auth', 'common'])
   const location = useLocation()
   const queryClient = useQueryClient()
@@ -387,7 +423,7 @@ function ConfirmStep({ tenant, service, staffId, start, onSlotTaken, onBooked }:
 
   return (
     <>
-      <div className="flex flex-1 flex-col gap-5 px-5 pt-5 pb-36 sm:px-8">
+      <div className={`flex flex-1 flex-col gap-5 px-5 pt-5 pb-36 sm:px-8 ${className}`}>
         <span className={sectionLabel}>{t('summary')}</span>
         <dl className="flex flex-col rounded-card border border-border bg-surface px-4 py-1">
           {[
@@ -517,26 +553,39 @@ function Success({ tenant, appointment }: { tenant: PublicTenant; appointment: M
       role="status"
       className="mx-auto flex min-h-screen max-w-md flex-col items-center gap-4 px-6 py-16 text-center"
     >
+      {/* The circle pops in and the check draws itself; then the text rises (DEC-048). */}
       <span
         aria-hidden="true"
-        className="flex size-18 items-center justify-center rounded-pill bg-primary text-primary-fg"
+        className="flex size-18 animate-pop items-center justify-center rounded-pill bg-primary text-primary-fg"
       >
-        <Check className="size-9" strokeWidth={2.5} />
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-9"
+        >
+          <path d="M20 6 9 17l-5-5" pathLength={1} className="animate-draw [stroke-dasharray:1]" />
+        </svg>
       </span>
-      <h1 className="font-tenant-heading text-5xl leading-tight">{t('successTitle')}</h1>
-      <p className="text-lg text-muted">
-        {t('successText', {
-          service: appointment.serviceName,
-          when: longDate(appointment.start, tenant.timeZone),
-          time: timeOf(appointment.start),
-        })}
-      </p>
-      <Link
-        to={paths.myAppointments}
-        className="mt-4 flex min-h-13 w-full items-center justify-center rounded-control bg-primary font-semibold text-primary-fg transition-colors hover:bg-primary-hover"
-      >
-        {t('goToBookings')}
-      </Link>
+      <div className="flex w-full animate-rise-in-late flex-col items-center gap-4">
+        <h1 className="font-tenant-heading text-5xl leading-tight">{t('successTitle')}</h1>
+        <p className="text-lg text-muted">
+          {t('successText', {
+            service: appointment.serviceName,
+            when: longDate(appointment.start, tenant.timeZone),
+            time: timeOf(appointment.start),
+          })}
+        </p>
+        <Link
+          to={paths.myAppointments}
+          className="mt-4 flex min-h-13 w-full items-center justify-center rounded-control bg-primary font-semibold text-primary-fg transition-colors hover:bg-primary-hover"
+        >
+          {t('goToBookings')}
+        </Link>
+      </div>
     </main>
   )
 }
