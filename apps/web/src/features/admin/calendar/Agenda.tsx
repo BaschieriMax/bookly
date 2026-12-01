@@ -48,7 +48,7 @@ export function Agenda({
             {items.length === 0 && offs.length === 0 && (
               <p className="text-sm text-muted">{t('calendar.empty')}</p>
             )}
-            <ul className="flex flex-col gap-2">
+            <ul className="flex animate-stagger flex-col gap-2">
               {items.map((a) => (
                 <li key={a.id}>
                   <button

@@ -206,7 +206,7 @@ export default function ServicesPage() {
 
       <QueryState isPending={isPending} error={error}>
         {services?.length === 0 && <EmptyState>{t('services.empty')}</EmptyState>}
-        <ul className="flex flex-col gap-3">
+        <ul className="flex animate-stagger flex-col gap-3">
           {services?.map((service) => {
             const price = formatPrice(service.priceCents, service.priceIsFrom)
             const names = staffNames(service, staff)

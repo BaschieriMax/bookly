@@ -88,8 +88,9 @@ export function ShellLayout({ area, sidebarHeader, sidebarFooter }: ShellLayoutP
           </button>
           <BrandLogo to={area === 'admin' ? paths.admin.calendar : paths.platform.tenants} />
         </header>
-        {/* Bottom room on phones for the floating page action and the save bar (DEC-041). */}
-        <main className="flex-1 p-4 pb-28 sm:pb-4 md:p-6">
+        {/* Bottom room on phones for the floating page action and the save bar (DEC-041).
+            Each page fades in when it opens (DEC-048). */}
+        <main className="flex-1 p-4 pb-28 sm:pb-4 md:p-6 [&>*]:animate-page-in">
           <Outlet />
         </main>
       </div>

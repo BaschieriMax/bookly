@@ -295,7 +295,7 @@ describe('NewAppointmentDialog', () => {
     expect(within(dialog).getByRole('button', { name: 'Barbiere 1', pressed: true })).toBeVisible()
   })
 
-  it('shows a spinner, not the "add a service" hint, while the services are loading', async () => {
+  it('shows a placeholder, not the "add a service" hint, while the services are loading', async () => {
     let release = () => {}
     arrange({ servicesReady: new Promise<void>((resolve) => (release = resolve)) })
     await userEvent.click(

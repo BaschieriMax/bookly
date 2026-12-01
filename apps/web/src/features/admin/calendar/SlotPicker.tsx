@@ -173,7 +173,7 @@ export function SlotGrid({
           <p className="sr-only">{t('calendar.picker.loading')}</p>
           <div aria-hidden="true" className={grid}>
             {Array.from({ length: 8 }, (_, i) => (
-              <div key={i} className="h-11 animate-pulse rounded-control bg-subtle" />
+              <div key={i} className="h-11 skeleton rounded-control" />
             ))}
           </div>
         </>

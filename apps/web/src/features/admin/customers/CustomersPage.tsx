@@ -138,7 +138,7 @@ function CustomerTable({ items, onOpen }: CustomerListProps) {
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="animate-stagger">
           {items.map((c) => (
             <tr
               key={`${c.kind}-${c.id}`}
@@ -189,7 +189,7 @@ function CustomerTable({ items, onOpen }: CustomerListProps) {
 function CustomerCards({ items, onOpen }: CustomerListProps) {
   const { t } = useTranslation('admin')
   return (
-    <ul className="flex flex-col gap-2 lg:hidden">
+    <ul className="flex animate-stagger flex-col gap-2 lg:hidden">
       {items.map((c) => (
         <li key={`${c.kind}-${c.id}`}>
           <button

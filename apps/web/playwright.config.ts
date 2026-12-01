@@ -19,6 +19,9 @@ export default defineConfig({
     timezoneId: 'Europe/Rome',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    // Pages, lists and steps animate (DEC-048): axe would measure contrast mid-fade. With
+    // reduced motion the app shows the final state at once, as it does for those users.
+    contextOptions: { reducedMotion: 'reduce' },
   },
   // Chromium runs everywhere (locally PW_CHROMIUM_PATH can point to an installed build);
   // Firefox and Safari's engine (WebKit, on an iPhone profile) run in CI.

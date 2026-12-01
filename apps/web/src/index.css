@@ -62,8 +62,16 @@
   --animate-slide-in: slide-in 220ms ease-out;
   /* Dropdowns (DEC-046). */
   --animate-pop-in: pop-in 140ms ease-out;
-  /* Lists and steps (DEC-048). */
+  /* Pages, steps, lists, loading and the booking confirmation (DEC-048). Pages only fade:
+     a transform would make the fixed bars inside them (FAB, save bar) scroll with the page. */
+  --animate-page-in: fade-in 200ms ease-out;
+  --animate-step-forward: step-forward 280ms ease-out both;
+  --animate-step-back: step-back 280ms ease-out both;
   --animate-rise-in: rise-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-rise-in-late: rise-in 320ms 200ms ease-out both;
+  --animate-pop: pop 400ms ease-out both;
+  --animate-draw: draw 450ms 250ms ease-out both;
+  --animate-shimmer: shimmer 1.2s linear infinite;
 
   @keyframes sheet-up {
     from {
@@ -103,6 +111,61 @@
     }
   }
 
+  @keyframes step-forward {
+    from {
+      opacity: 0;
+      transform: translateX(28px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes step-back {
+    from {
+      opacity: 0;
+      transform: translateX(-28px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    70% {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  /* On a path with pathLength="1" and stroke-dasharray: 1. */
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+
   @keyframes rise-in {
     from {
       opacity: 0;
@@ -113,6 +176,20 @@
       transform: none;
     }
   }
+}
+
+/* Placeholder block while content loads (DEC-048): a light band sweeps across it. */
+@utility skeleton {
+  /* A tint of the text colour: visible on white and on grey sections alike. */
+  background-color: color-mix(in oklab, var(--bk-color-ink) 7%, transparent);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklab, var(--bk-color-surface) 70%, transparent) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
 }
 
 /* Cascade entrance of a list (DEC-048): each child rises in 30 ms after the previous one,

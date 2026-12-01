@@ -47,7 +47,10 @@ export default function TenantLayout() {
 
   return (
     <TenantContext value={tenant}>
-      <div style={tenantThemeStyle(tenant.brand)} className="min-h-screen bg-bg text-ink">
+      <div
+        style={tenantThemeStyle(tenant.brand)}
+        className="min-h-screen bg-bg text-ink [&>*]:animate-page-in"
+      >
         <Outlet />
       </div>
     </TenantContext>

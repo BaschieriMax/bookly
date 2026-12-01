@@ -325,7 +325,7 @@ export default function TenantsPage() {
 
       <QueryState isPending={isPending} error={error}>
         {tenants?.length === 0 && <EmptyState>{t('tenants.empty')}</EmptyState>}
-        <ul className="flex flex-col gap-3">
+        <ul className="flex animate-stagger flex-col gap-3">
           {tenants?.map((tenant) => {
             const active = tenant.status === 'Active'
             return (
