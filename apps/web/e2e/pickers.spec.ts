@@ -18,7 +18,7 @@ test('the calendar date opens a month calendar and jumps to the day picked', asy
   await expect(page.getByRole('heading', { level: 2 })).toContainText('9 marzo')
 })
 
-test('an absence is chosen from–to with the same calendar', async ({ page }) => {
+test('an absence is chosen from–to with the same calendar', async ({ page, browserName }) => {
   await login(page, demo.owner)
   await page.goto('/admin/orari')
   await page.getByRole('button', { name: 'Aggiungi assenza' }).click()
@@ -26,14 +26,16 @@ test('an absence is chosen from–to with the same calendar', async ({ page }) =
 
   await dialog.getByRole('button', { name: /^Al giorno/ }).click()
   await expect(page.getByRole('grid')).toBeVisible()
-  await expectAccessible(page)
+  // Firefox under Playwright crashes when axe reads the DOM with a dialog open (see
+  // business-appointment.spec.ts): the check runs on Chromium and WebKit.
+  if (browserName !== 'firefox') await expectAccessible(page)
   await page.keyboard.press('Escape')
   // Escape closes the calendar only, not the dialog under it.
   await expect(page.getByRole('grid')).toBeHidden()
   await expect(dialog).toBeVisible()
 })
 
-test('the customer picks the staff member from a dropdown', async ({ page }) => {
+test('the customer picks the staff member from a dropdown', async ({ page, browserName }) => {
   await login(page, demo.customer)
   await page.goto(`/b/${demo.slug}/prenota`)
   await page
@@ -47,7 +49,8 @@ test('the customer picks the staff member from a dropdown', async ({ page }) => 
   await expect(page.getByRole('option')).toHaveCount(3)
   // An open Select is modal (Radix, as in shadcn/ui): the page behind is aria-hidden while
   // the focus stays in the list, which axe reports as aria-hidden-focus. Everything else holds.
-  await expectAccessible(page, ['aria-hidden-focus'])
+  // Not on Firefox, which crashes under Playwright when axe reads the page with the list open.
+  if (browserName !== 'firefox') await expectAccessible(page, ['aria-hidden-focus'])
   await page.getByRole('option', { name: /Barbiere 2/ }).click()
   await expect(staff).toHaveText(/Barbiere 2/)
   await expect(page).toHaveURL(/operatore=/)

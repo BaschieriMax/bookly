@@ -16,10 +16,17 @@ export const demo = {
  */
 export const test = base.extend<{ problems: string[] }>({
   problems: [
-    async ({ page }, use) => {
+    async ({ page, browserName }, use) => {
       const problems: string[] = []
       page.on('console', (message) => {
-        if (message.type() === 'error') problems.push(`console: ${message.text()}`)
+        if (message.type() !== 'error') return
+        // WebKit rejects a lazy import still loading on a page the test is leaving
+        // ("Importing a module script failed", logged again by React Router): an occasional CI flake,
+        // also on main, always after the test's own steps had passed. A chunk that really fails to
+        // load breaks those steps, and still fails this check on Chromium and Firefox.
+        if (browserName === 'webkit' && message.text().includes('Importing a module script failed'))
+          return
+        problems.push(`console: ${message.text()}`)
       })
       page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`))
       await page.addInitScript(() => {
