@@ -9,7 +9,8 @@ import { homePathFor } from '@/features/auth/userAreas'
 import { useActiveTenantStore } from '@/stores/activeTenantStore'
 import type { Membership } from '@/types/api'
 import { ShellLayout } from './ShellLayout'
-import { fieldClass } from '@/components/ui/fieldStyles'
+import { Select } from '@/components/ui/Select'
+import { initials } from '@/lib/initials'
 import { tenantPath } from '@/app/paths'
 import { NewTabHint } from '@/components/ui/NewTabHint'
 
@@ -35,20 +36,17 @@ function TenantSwitcher({
   }
 
   return (
-    <label className="flex flex-col gap-1 px-1 text-xs font-semibold text-muted">
-      {t('tenant')}
-      <select
-        value={activeId}
-        onChange={(event) => setTenantId(event.target.value)}
-        className={`min-h-11 px-2 text-sm font-semibold ${fieldClass()}`}
-      >
-        {memberships.map((m) => (
-          <option key={m.tenantId} value={m.tenantId}>
-            {m.tenantName} · {roleLabel(m.role)}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select
+      label={t('tenant')}
+      value={activeId}
+      onValueChange={setTenantId}
+      items={memberships.map((m) => ({
+        value: m.tenantId,
+        label: m.tenantName,
+        detail: roleLabel(m.role),
+        avatar: initials(m.tenantName),
+      }))}
+    />
   )
 }
 

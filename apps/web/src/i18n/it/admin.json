@@ -135,7 +135,8 @@
       "4": "Giovedì",
       "5": "Venerdì",
       "6": "Sabato"
-    }
+    },
+    "inactive": "Non attivo"
   },
   "settings": {
     "title": "Impostazioni",
@@ -352,7 +353,8 @@
     "dayCount_other": "{{date}}, {{count}} appuntamenti",
     "dayEmpty": "{{date}}, nessun appuntamento",
     "markedComplete": "Segnato come completato.",
-    "markedNoShow": "Segnato come non presentato."
+    "markedNoShow": "Segnato come non presentato.",
+    "staffCount": "{{count}} operatori"
   },
   "customers": {
     "title": "Clienti",

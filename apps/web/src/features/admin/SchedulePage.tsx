@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PageSpinner } from '@/components/ui/PageSpinner'
-import { SelectField } from '@/components/ui/SelectField'
+import { Select } from '@/components/ui/Select'
+import { initials } from '@/lib/initials'
 import { useAdminStaff, useWorkingHours } from './adminApi'
 import { AdminPageHeader, EmptyState, QueryState } from './AdminUi'
 import { TimeOffPanel } from './TimeOffPanel'
@@ -34,12 +35,17 @@ export default function SchedulePage() {
       <QueryState isPending={isPending} error={error}>
         {editable.length === 0 && <EmptyState>{t('schedule.noStaff')}</EmptyState>}
         {editable.length > 1 && (
-          <SelectField
+          <Select
             label={t('schedule.staffLabel')}
             className="max-w-sm"
             value={staffId ?? ''}
-            onChange={(event) => setSelected(event.target.value)}
-            options={editable.map((s) => ({ value: s.id, label: s.displayName }))}
+            onValueChange={setSelected}
+            items={editable.map((s) => ({
+              value: s.id,
+              label: s.displayName,
+              avatar: initials(s.displayName),
+              detail: s.isActive ? undefined : t('schedule.inactive'),
+            }))}
           />
         )}
         {staffId ? (

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { Dialog } from '@/components/ui/Dialog'
-import { SelectField, type SelectOption } from '@/components/ui/SelectField'
+import { Select, type SelectItem } from '@/components/ui/Select'
 import { shortDateOfKey, weekdayShortOfKey } from '@/lib/format'
 import type { CalendarView } from './calendarModel'
 
@@ -133,9 +133,12 @@ export interface CalendarFilters {
 interface FiltersProps {
   filters: CalendarFilters
   /** Owner with more than one operator: the staff filter is offered. */
-  staffOptions: SelectOption[] | null
+  staffOptions: SelectItem[] | null
   onChange: (filters: CalendarFilters) => void
 }
+
+/** Value of «Tutto lo staff» in the staff filter: Radix keeps "" for «nothing chosen». */
+export const ALL_STAFF = 'all'
 
 /** Filters inline in the toolbar from 1280 px. */
 export function InlineFilters({ filters, staffOptions, onChange }: FiltersProps) {
@@ -143,12 +146,15 @@ export function InlineFilters({ filters, staffOptions, onChange }: FiltersProps)
   return (
     <div className="flex items-center gap-2">
       {staffOptions && (
-        <SelectField
+        <Select
           label={t('calendar.staffLabel')}
-          className="[&>label]:sr-only"
-          value={filters.staffId ?? ''}
-          onChange={(event) => onChange({ ...filters, staffId: event.target.value || null })}
-          options={staffOptions}
+          hideLabel
+          className="w-52"
+          value={filters.staffId ?? ALL_STAFF}
+          onValueChange={(value) =>
+            onChange({ ...filters, staffId: value === ALL_STAFF ? null : value })
+          }
+          items={staffOptions}
         />
       )}
       <CheckboxField
@@ -238,7 +244,7 @@ function FiltersDialog({
   onClose,
 }: {
   filters: CalendarFilters
-  staffOptions: SelectOption[] | null
+  staffOptions: SelectItem[] | null
   onApply: (filters: CalendarFilters) => void
   onClose: () => void
 }) {
@@ -264,11 +270,13 @@ function FiltersDialog({
       }
     >
       {staffOptions && (
-        <SelectField
+        <Select
           label={t('calendar.staffLabel')}
-          value={draft.staffId ?? ''}
-          onChange={(event) => setDraft({ ...draft, staffId: event.target.value || null })}
-          options={staffOptions}
+          value={draft.staffId ?? ALL_STAFF}
+          onValueChange={(value) =>
+            setDraft({ ...draft, staffId: value === ALL_STAFF ? null : value })
+          }
+          items={staffOptions}
         />
       )}
       <CheckboxField

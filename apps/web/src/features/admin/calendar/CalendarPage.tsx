@@ -18,6 +18,7 @@ import { useAdminServices, useAdminStaff } from '../adminApi'
 import { AdminPageHeader, EmptyState, PageAction, QueryState } from '../AdminUi'
 import { useActiveMembership } from '../useAdminRole'
 import { Agenda } from './Agenda'
+import { initials } from '@/lib/initials'
 import { AppointmentDialog } from './AppointmentDialog'
 import type { MovePreview } from './moveModel'
 import { useCalendar } from './calendarApi'
@@ -28,6 +29,7 @@ import {
   ViewSwitch,
   WeekStrip,
   type CalendarFilters,
+  ALL_STAFF,
 } from './CalendarControls'
 import {
   dateOf,
@@ -142,8 +144,16 @@ export default function CalendarPage() {
   const staffOptions =
     isOwner && (allStaff?.length ?? 0) > 1
       ? [
-          { value: '', label: t('calendar.allStaff') },
-          ...(allStaff ?? []).map((s) => ({ value: s.id, label: s.displayName })),
+          {
+            value: ALL_STAFF,
+            label: t('calendar.allStaff'),
+            detail: t('calendar.staffCount', { count: allStaff?.length ?? 0 }),
+          },
+          ...(allStaff ?? []).map((s) => ({
+            value: s.id,
+            label: s.displayName,
+            avatar: initials(s.displayName),
+          })),
         ]
       : null
   const filters: CalendarFilters = { staffId, includeCancelled }

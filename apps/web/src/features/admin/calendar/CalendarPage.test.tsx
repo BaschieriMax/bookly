@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { AdminAppointment, Calendar } from '@/types/api'
 import { adminStaff, ownerMe, server } from '@/test/server'
 import { renderApp } from '@/test/renderApp'
+import { chooseOption } from '@/test/select'
 
 const ANNA = '22222222-2222-4222-8222-222222222222'
 const LUCA = '33333333-3333-4333-8333-333333333333'
@@ -368,7 +369,7 @@ describe('CalendarPage', () => {
     // Nothing changes on the calendar until "Applica".
     await userEvent.click(await screen.findByRole('button', { name: 'Filtri' }))
     const sheet = await screen.findByRole('dialog', { name: 'Filtri' })
-    await userEvent.selectOptions(within(sheet).getByLabelText('Operatore'), 'Luca')
+    await chooseOption(within(sheet).getByLabelText('Operatore'), 'Luca')
     await userEvent.click(within(sheet).getByRole('checkbox', { name: 'Mostra annullati' }))
     expect(router.state.location.search).not.toContain('operatore')
     await userEvent.click(within(sheet).getByRole('button', { name: 'Applica' }))

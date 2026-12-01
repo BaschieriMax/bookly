@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { MeResponse } from '@/types/api'
 import { adminStaff, ownerMe, server, TENANT_ID } from '@/test/server'
 import { renderApp } from '@/test/renderApp'
+import { chooseOption } from '@/test/select'
 
 const asOwner = () => server.use(http.get('/api/auth/me', () => HttpResponse.json(ownerMe)))
 
@@ -218,10 +219,8 @@ describe('SettingsPage', () => {
 
     await userEvent.clear(name)
     await userEvent.type(name, 'Sfumo Barber')
-    await userEvent.selectOptions(
-      screen.getByLabelText('Intervallo tra gli orari proposti'),
-      '30 minuti',
-    )
+    await chooseOption(screen.getByLabelText('Intervallo tra gli orari proposti'), '30 minuti')
+    await chooseOption(screen.getByLabelText('Fuso orario'), /Londra \(Regno Unito\)/)
     expect(screen.getByText('Modifiche non salvate')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Salva modifiche' }))
 
@@ -230,7 +229,7 @@ describe('SettingsPage', () => {
     expect(body).toMatchObject({
       name: 'Sfumo Barber',
       slotIntervalMinutes: 30,
-      timeZone: 'Europe/Rome',
+      timeZone: 'Europe/London',
     })
   })
 

@@ -21,6 +21,22 @@ Object.defineProperty(window, 'matchMedia', {
     }) as MediaQueryList,
 })
 
+// Radix Select / Popover and cmdk need pointer capture, scrollIntoView and ResizeObserver,
+// which jsdom does not implement.
+if (!Element.prototype.hasPointerCapture) {
+  Element.prototype.hasPointerCapture = () => false
+  Element.prototype.releasePointerCapture = () => undefined
+  Element.prototype.setPointerCapture = () => undefined
+}
+if (!('scrollIntoView' in Element.prototype)) {
+  Object.defineProperty(Element.prototype, 'scrollIntoView', { value: () => undefined })
+}
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 
 afterEach(() => {

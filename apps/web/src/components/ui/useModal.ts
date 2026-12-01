@@ -26,7 +26,8 @@ export function useModal(
       panelRef.current?.querySelector<HTMLElement>(FIRST_FIELD)?.focus()
     }
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCloseRef.current()
+      // A dropdown open inside (Radix) handles Escape first and marks it: close only that.
+      if (event.key === 'Escape' && !event.defaultPrevented) onCloseRef.current()
     }
     document.addEventListener('keydown', onKey)
     return () => {

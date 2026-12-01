@@ -1,15 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ExternalLink, MailPlus, Pause, Play, Plus, Send } from 'lucide-react'
 import { useState } from 'react'
-import { useForm, useWatch, type UseFormRegisterReturn } from 'react-hook-form'
+import { Controller, useForm, useWatch, type UseFormRegisterReturn } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { z } from 'zod'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
-import { SelectField } from '@/components/ui/SelectField'
 import { TextField } from '@/components/ui/TextField'
+import { TimeZoneField } from '@/components/ui/TimeZoneField'
 import {
   AdminPageHeader,
   PageAction,
@@ -47,9 +47,6 @@ const inviteSchema = z.object(owner)
 
 type CreateValues = z.infer<typeof createSchema>
 type InviteValues = z.infer<typeof inviteSchema>
-
-const europeanZones = () =>
-  Intl.supportedValuesOf('timeZone').filter((z) => z.startsWith('Europe/'))
 
 const dateFormat = new Intl.DateTimeFormat('it-IT', {
   day: 'numeric',
@@ -168,10 +165,16 @@ function CreateTenantDialog({ onClose }: { onClose: () => void }) {
             void slugField.onChange(event)
           }}
         />
-        <SelectField
-          label={t('tenants.fields.timeZone')}
-          options={europeanZones().map((z) => ({ value: z, label: z }))}
-          {...register('timeZone')}
+        <Controller
+          control={control}
+          name="timeZone"
+          render={({ field }) => (
+            <TimeZoneField
+              label={t('tenants.fields.timeZone')}
+              value={field.value}
+              onValueChange={field.onChange}
+            />
+          )}
         />
         <fieldset className="flex flex-col gap-4 border-t border-border pt-4">
           <legend className="pt-4 text-sm font-semibold">{t('tenants.fields.owner')}</legend>
