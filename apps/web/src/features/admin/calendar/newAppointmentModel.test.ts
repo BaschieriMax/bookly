@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AdminAppointment, Calendar } from '@/types/api'
-import { checkSlot, nextSlot, splitSearch, timeOptions, toTime } from './newAppointmentModel'
+import { checkSlot, splitSearch, toTime } from './newAppointmentModel'
 
 const ANNA = 'anna'
 const BRUNO = 'bruno'
@@ -79,20 +79,10 @@ describe('checkSlot', () => {
   })
 })
 
-describe('time helpers', () => {
-  it('offers quarters of an hour from 06:00 to 22:00', () => {
-    const options = timeOptions()
-    expect(options[0]).toBe('06:00')
-    expect(options.at(-1)).toBe('22:00')
-    expect(options).toHaveLength(65)
-  })
-
-  it('rounds up to the next quarter within the range', () => {
-    expect(nextSlot(9 * 60 + 1)).toBe(9 * 60 + 15)
-    expect(nextSlot(9 * 60)).toBe(9 * 60)
-    expect(nextSlot(2 * 60)).toBe(6 * 60)
-    expect(nextSlot(23 * 60)).toBe(22 * 60)
+describe('toTime', () => {
+  it('writes minutes since midnight as HH:mm', () => {
     expect(toTime(9 * 60 + 5)).toBe('09:05')
+    expect(toTime(0)).toBe('00:00')
   })
 })
 

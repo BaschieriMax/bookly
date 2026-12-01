@@ -4,9 +4,10 @@ import { dateOf, minutesOf, workingIntervals } from './calendarModel'
 import { SLOT_STEP, checkSlot, toTime } from './newAppointmentModel'
 
 /**
- * Pure helpers of the "Sposta" step (DEC-044): the free start times of a day for an appointment,
- * so the business picks one instead of typing a time and finding out from an error. They only
- * help: the API checks hours, time off and the overlap constraint again when moving.
+ * Pure helpers of the time pickers in "Sposta" (DEC-044) and "Nuovo appuntamento" (DEC-047):
+ * the free start times of a day, so the business picks one instead of typing a time and finding
+ * out from an error. They only help: the API checks hours, time off and the overlap constraint
+ * again.
  */
 
 /** Where the appointment would go: drawn on the desktop grid while choosing. */
@@ -25,16 +26,6 @@ export const STRIP_DAYS = 14
 /** Start times before 13:00 are "Mattina", the others "Pomeriggio". */
 export const AFTERNOON_FROM = 13 * 60
 
-export interface FreeSlotInput {
-  /** Calendar of the date (any range that contains it). */
-  calendar: Calendar | undefined
-  appointment: AdminAppointment
-  staffId: string
-  date: string
-  /** Start times up to this one (minutes) are in the past: the date is today. */
-  notAfterNow: number | null
-}
-
 /** Length and buffer of the appointment as booked: a move keeps both, like the API. */
 export function lengthOf(appointment: AdminAppointment) {
   const start = minutesOf(appointment.start)
@@ -45,32 +36,45 @@ export function lengthOf(appointment: AdminAppointment) {
   }
 }
 
+export interface OpenSlotInput {
+  /** Calendar of the date (any range that contains it). */
+  calendar: Calendar | undefined
+  staffId: string
+  date: string
+  durationMinutes: number
+  bufferMinutes: number
+  /** Start times up to this one (minutes) are in the past: the date is today. */
+  notAfterNow: number | null
+  /** The appointment being moved: it does not clash with itself. */
+  ignoreId?: string
+  /** A start time to leave out (minutes): where the moved appointment already is. */
+  skip?: number | null
+}
+
 /**
  * Free start times (minutes since midnight, every 15 minutes) of a staff member on a date:
  * inside working hours with the buffer, outside time off, not overlapping another confirmed
- * appointment. The current time of the appointment is left out (nothing would change).
- * Null while the calendar does not cover the date yet.
+ * appointment. Used by "Sposta" and by "Nuovo appuntamento". Null while the calendar does not
+ * cover the date yet.
  */
-export function freeSlots({
+export function openSlots({
   calendar,
-  appointment,
   staffId,
   date,
+  durationMinutes,
+  bufferMinutes,
   notAfterNow,
-}: FreeSlotInput): number[] | null {
+  ignoreId,
+  skip = null,
+}: OpenSlotInput): number[] | null {
   if (!calendar || calendar.from > date || calendar.to < date) return null
-  const { durationMinutes, bufferMinutes } = lengthOf(appointment)
   const length = durationMinutes + bufferMinutes
-  const current =
-    dateOf(appointment.start) === date && appointment.staffId === staffId
-      ? minutesOf(appointment.start)
-      : null
 
   const slots: number[] = []
   for (const w of workingIntervals(calendar.workingHours, [staffId], date)) {
     const first = Math.ceil(w.start / SLOT_STEP) * SLOT_STEP
     for (let start = first; start + length <= w.end; start += SLOT_STEP) {
-      if (start === current || (notAfterNow !== null && start <= notAfterNow)) continue
+      if (start === skip || (notAfterNow !== null && start <= notAfterNow)) continue
       const check = checkSlot({
         calendar,
         staffId,
@@ -78,12 +82,40 @@ export function freeSlots({
         time: toTime(start),
         durationMinutes,
         bufferMinutes,
-        ignoreId: appointment.id,
+        ignoreId,
       })
       if (!check.clash && !check.outsideHours) slots.push(start)
     }
   }
   return slots
+}
+
+export interface FreeSlotInput {
+  calendar: Calendar | undefined
+  appointment: AdminAppointment
+  staffId: string
+  date: string
+  notAfterNow: number | null
+}
+
+/**
+ * Free start times for moving an appointment: its booked length and buffer, itself not in the
+ * way, its current time left out (nothing would change).
+ */
+export function freeSlots({ calendar, appointment, staffId, date, notAfterNow }: FreeSlotInput) {
+  const current =
+    dateOf(appointment.start) === date && appointment.staffId === staffId
+      ? minutesOf(appointment.start)
+      : null
+  return openSlots({
+    calendar,
+    staffId,
+    date,
+    ...lengthOf(appointment),
+    notAfterNow,
+    ignoreId: appointment.id,
+    skip: current,
+  })
 }
 
 /** The staff member works on that weekday (time off is only known once the day is loaded). */

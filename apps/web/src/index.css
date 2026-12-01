@@ -62,6 +62,8 @@
   --animate-slide-in: slide-in 220ms ease-out;
   /* Dropdowns (DEC-046). */
   --animate-pop-in: pop-in 140ms ease-out;
+  /* Lists and steps (DEC-048). */
+  --animate-rise-in: rise-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
   @keyframes sheet-up {
     from {
@@ -100,6 +102,52 @@
       transform: none;
     }
   }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Cascade entrance of a list (DEC-048): each child rises in 30 ms after the previous one,
+   capped at the tenth so long lists do not keep the user waiting. */
+@utility animate-stagger {
+  & > * {
+    animation: var(--animate-rise-in) both;
+  }
+  & > :nth-child(2) {
+    animation-delay: 30ms;
+  }
+  & > :nth-child(3) {
+    animation-delay: 60ms;
+  }
+  & > :nth-child(4) {
+    animation-delay: 90ms;
+  }
+  & > :nth-child(5) {
+    animation-delay: 120ms;
+  }
+  & > :nth-child(6) {
+    animation-delay: 150ms;
+  }
+  & > :nth-child(7) {
+    animation-delay: 180ms;
+  }
+  & > :nth-child(8) {
+    animation-delay: 210ms;
+  }
+  & > :nth-child(9) {
+    animation-delay: 240ms;
+  }
+  & > :nth-child(n + 10) {
+    animation-delay: 270ms;
+  }
 }
 
 @layer base {
@@ -127,6 +175,7 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;

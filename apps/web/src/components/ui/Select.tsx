@@ -76,7 +76,7 @@ export function Select({
               {selected && (
                 <>
                   {selected.label}
-                  {selected.inline && <span className="text-muted">{selected.inline}</span>}
+                  {selected.inline && <span className="text-muted"> · {selected.inline}</span>}
                 </>
               )}
             </RadixSelect.Value>

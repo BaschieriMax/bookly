@@ -314,9 +314,7 @@ describe('CalendarPage', () => {
     expect(
       await within(created).findByRole('button', { name: /Mario Rossi/, pressed: true }),
     ).toBeInTheDocument()
-    expect(within(created).getByLabelText('Servizio')).toHaveValue(
-      '11111111-1111-4111-8111-111111111111',
-    )
+    expect(within(created).getByRole('combobox', { name: 'Servizio' })).toHaveTextContent('Taglio')
   })
 
   it('navigates by week and keeps the state in the URL', async () => {
