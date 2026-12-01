@@ -65,6 +65,22 @@ internal sealed class WorkingHoursConfiguration : IEntityTypeConfiguration<Worki
     }
 }
 
+internal sealed class OpeningHoursConfiguration : IEntityTypeConfiguration<OpeningHours>
+{
+    public void Configure(EntityTypeBuilder<OpeningHours> builder)
+    {
+        builder.HasIndex(o => new { o.TenantId, o.DayOfWeek });
+
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(o => o.TenantId).OnDelete(DeleteBehavior.Restrict);
+
+        builder.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_OpeningHours_Range", "\"EndLocal\" > \"StartLocal\"");
+            t.HasCheckConstraint("CK_OpeningHours_Day", "\"DayOfWeek\" BETWEEN 0 AND 6");
+        });
+    }
+}
+
 internal sealed class TimeOffConfiguration : IEntityTypeConfiguration<TimeOff>
 {
     public void Configure(EntityTypeBuilder<TimeOff> builder)

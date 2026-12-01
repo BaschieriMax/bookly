@@ -93,6 +93,62 @@ describe('StaffPage', () => {
     await expectToast('Modifiche salvate.')
     expect(body.serviceIds).toEqual([])
   })
+
+  it('starts a new staff member with the opening hours (DEC-051)', async () => {
+    asOwner()
+    server.use(
+      http.post('/api/admin/staff', async ({ request }) =>
+        HttpResponse.json(
+          { id: 'new', hasLogin: false, isMe: false, ...((await request.json()) as object) },
+          { status: 201 },
+        ),
+      ),
+    )
+    renderApp('/admin/staff')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Nuovo operatore' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Nuovo operatore' })
+    const hours = await within(dialog).findByRole('region', {
+      name: "Parte con l'orario di apertura",
+    })
+    expect(within(hours).getByText('Lun – Sab').nextElementSibling).toHaveTextContent(
+      '09:00–13:00 · 14:30–19:00',
+    )
+    expect(within(hours).getByText('Dom').nextElementSibling).toHaveTextContent('chiuso')
+    expect(within(hours).getByRole('link', { name: 'Orari e assenze' })).toHaveAttribute(
+      'href',
+      '/admin/orari',
+    )
+
+    await userEvent.type(within(dialog).getByLabelText('Nome visibile ai clienti'), 'Giulia')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salva' }))
+
+    await expectToast("Operatore aggiunto: parte con l'orario di apertura.")
+  })
+
+  it('warns that without opening hours a new staff member starts closed', async () => {
+    asOwner()
+    server.use(http.get('/api/admin/opening-hours', () => HttpResponse.json([])))
+    renderApp('/admin/staff')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Nuovo operatore' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Nuovo operatore' })
+    const warning = await within(dialog).findByRole('region', {
+      name: "Manca l'orario di apertura",
+    })
+    expect(
+      within(warning).getByRole('link', { name: "Imposta l'orario di apertura" }),
+    ).toHaveAttribute('href', '/admin/impostazioni')
+  })
+
+  it('shows the starting hours only when creating a staff member', async () => {
+    asOwner()
+    renderApp('/admin/staff')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Modifica Barbiere 1' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Modifica operatore' })
+    expect(within(dialog).queryByRole('region')).not.toBeInTheDocument()
+  })
 })
 
 describe('SchedulePage', () => {
@@ -129,6 +185,59 @@ describe('SchedulePage', () => {
         { dayOfWeek: 2, start: '09:00', end: '13:00' },
       ],
     })
+  })
+
+  it("loads the opening hours into a staff member's week (DEC-051)", async () => {
+    asOwner()
+    let saved: { intervals: unknown[] } | null = null
+    server.use(
+      http.put('/api/admin/staff/:id/working-hours', async ({ request }) => {
+        saved = (await request.json()) as { intervals: unknown[] }
+        return HttpResponse.json(saved.intervals)
+      }),
+    )
+    renderApp('/admin/orari')
+
+    await userEvent.click(await screen.findByRole('button', { name: "Usa l'orario di apertura" }))
+
+    expect(screen.getAllByLabelText('Sabato Dalle')).toHaveLength(2)
+    expect(screen.getByText("Uguale all'orario di apertura")).toBeInTheDocument()
+    expect(
+      screen.getByText("Caricato l'orario di apertura: salva per darlo a Barbiere 1"),
+    ).toBeInTheDocument()
+
+    // «Annulla» goes back to the saved week.
+    await userEvent.click(screen.getByRole('button', { name: 'Annulla' }))
+    expect(screen.queryAllByLabelText('Sabato Dalle')).toHaveLength(0)
+
+    await userEvent.click(screen.getByRole('button', { name: "Usa l'orario di apertura" }))
+    await userEvent.click(screen.getByRole('button', { name: 'Salva orari' }))
+
+    await expectToast('Orari salvati.')
+    expect(saved!.intervals).toHaveLength(12)
+  })
+
+  it('copies the hours of a day onto the days the owner ticks', async () => {
+    asOwner()
+    renderApp('/admin/orari')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Copia gli orari di lunedì' }))
+    const popover = await screen.findByRole('dialog', { name: 'Copia gli orari di lunedì' })
+    expect(within(popover).getByText('09:00–13:00 · 15:00–19:00')).toBeInTheDocument()
+    // Every other day except Sunday, which is left as it is.
+    expect(within(popover).getByRole('checkbox', { name: /^Sabato/ })).toBeChecked()
+    expect(within(popover).getByRole('checkbox', { name: /^Domenica/ })).not.toBeChecked()
+    expect(
+      within(popover).getByRole('checkbox', { name: 'Tutti gli altri giorni' }),
+    ).toHaveProperty('indeterminate', true)
+
+    await userEvent.click(within(popover).getByRole('checkbox', { name: /^Sabato/ }))
+    await userEvent.click(within(popover).getByRole('button', { name: 'Copia su 4 giorni' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getAllByLabelText('Venerdì Dalle')).toHaveLength(2)
+    expect(screen.queryAllByLabelText('Sabato Dalle')).toHaveLength(0)
+    expect(screen.getByText('Modifiche non salvate')).toBeInTheDocument()
   })
 
   it('adds whole-day time off and warns about conflicting appointments', async () => {
@@ -234,6 +343,41 @@ describe('SettingsPage', () => {
       slotIntervalMinutes: 30,
       timeZone: 'Europe/London',
     })
+  })
+
+  it('saves the opening hours from the same save bar (DEC-051)', async () => {
+    asOwner()
+    let hours: unknown = null
+    let settingsCalls = 0
+    server.use(
+      http.get('/api/admin/opening-hours', () =>
+        HttpResponse.json([{ dayOfWeek: 1, start: '09:00:00', end: '13:00:00' }]),
+      ),
+      http.put('/api/admin/opening-hours', async ({ request }) => {
+        hours = await request.json()
+        return HttpResponse.json((hours as { intervals: unknown[] }).intervals)
+      }),
+      http.put('/api/admin/settings', () => {
+        settingsCalls++
+        return HttpResponse.json({})
+      }),
+    )
+    renderApp('/admin/impostazioni')
+
+    expect(await screen.findByRole('heading', { name: 'Orario di apertura' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Copia gli orari di lunedì' }))
+    const popover = await screen.findByRole('dialog', { name: 'Copia gli orari di lunedì' })
+    await userEvent.click(within(popover).getByRole('checkbox', { name: /^Sabato/ }))
+    await userEvent.click(within(popover).getByRole('button', { name: 'Copia su 4 giorni' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Salva modifiche' }))
+
+    await expectToast('Modifiche salvate.')
+    expect(hours).toEqual({
+      intervals: [1, 2, 3, 4, 5].map((dayOfWeek) => ({ dayOfWeek, start: '09:00', end: '13:00' })),
+    })
+    // Only what changed is saved.
+    expect(settingsCalls).toBe(0)
+    expect(screen.queryByText('Modifiche non salvate')).not.toBeInTheDocument()
   })
 
   it('discards unsaved changes from the save bar (DEC-041)', async () => {

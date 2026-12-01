@@ -58,5 +58,21 @@
     "slotTaken": "Questo orario è appena stato prenotato. Scegline un altro.",
     "notFound": "Attività non trovata.",
     "notFoundText": "Il link potrebbe essere errato o l'attività non è più attiva."
+  },
+  "openToday": "Aperto oggi",
+  "closedToday": "Chiuso oggi",
+  "reopens": "riapre {{day}} alle {{time}}",
+  "reopensTomorrow": "riapre domani alle {{time}}",
+  "openingHours": "Orario di apertura",
+  "todaySuffix": "(oggi)",
+  "closed": "Chiuso",
+  "weekdays": {
+    "0": "Domenica",
+    "1": "Lunedì",
+    "2": "Martedì",
+    "3": "Mercoledì",
+    "4": "Giovedì",
+    "5": "Venerdì",
+    "6": "Sabato"
   }
 }

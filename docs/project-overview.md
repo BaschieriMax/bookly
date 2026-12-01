@@ -95,7 +95,7 @@ Competenze tecniche basse per clienti e titolari: la UX deve essere semplice e g
 | `/admin/servizi` | CRUD servizi | Owner |
 | `/admin/staff` | CRUD operatori e servizi offerti | Owner |
 | `/admin/orari` | Orari settimanali e assenze | Owner (lo Staff vede i propri) |
-| `/admin/impostazioni` | Dati dell'attività, finestra di disdetta, intervallo degli slot, avvisi via email | Owner |
+| `/admin/impostazioni` | Dati dell'attività, orario di apertura (DEC-051), finestra di disdetta, intervallo degli slot, avvisi via email | Owner |
 | `/platform/tenant` | Elenco, creazione e sospensione tenant (annullamento degli appuntamenti futuri e stato degli avvisi), inviti | SuperAdmin |
 | `/privacy`, `/termini` | Documenti legali | Pubblica |
 
@@ -181,6 +181,7 @@ StaffMember(Id, TenantId, DisplayName, UserId?, IsActive)
 Service(Id, TenantId, Name, DurationMinutes, BufferMinutes, PriceCents?, IsActive)
 StaffService(StaffMemberId, ServiceId)                           PK composta
 WorkingHours(Id, TenantId, StaffMemberId, DayOfWeek, StartLocal time, EndLocal time)
+OpeningHours(Id, TenantId, DayOfWeek, StartLocal time, EndLocal time)   -- orario di apertura, modello per i nuovi operatori (DEC-051)
 TimeOff(Id, TenantId, StaffMemberId, StartUtc, EndUtc, Reason?)
 
 Appointment(Id, TenantId, StaffMemberId, ServiceId, CustomerId,

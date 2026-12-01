@@ -1,20 +1,29 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Pencil, Plus, Trash2, UserRound } from 'lucide-react'
+import { CircleAlert, Clock, Pencil, Plus, Trash2, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { z } from 'zod'
+import { paths } from '@/app/paths'
 import { Button } from '@/components/ui/Button'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Dialog } from '@/components/ui/Dialog'
 import { TextField } from '@/components/ui/TextField'
-import type { AdminService, AdminStaff } from '@/types/api'
-import { useAdminServices, useAdminStaff, useDeleteStaff, useSaveStaff } from './adminApi'
+import type { AdminService, AdminStaff, WorkingInterval } from '@/types/api'
+import {
+  useAdminServices,
+  useAdminStaff,
+  useDeleteStaff,
+  useOpeningHours,
+  useSaveStaff,
+} from './adminApi'
 import { adminErrorMessage } from './adminErrors'
 import { AdminPageHeader, PageAction, Badge, EmptyState, QueryState } from './AdminUi'
 import { intField, requiredText, validationMessage } from './formHelpers'
+import { weekGroups, type WeekDay } from './scheduleModel'
 
 const schema = z.object({
   displayName: requiredText(80),
@@ -24,6 +33,70 @@ const schema = z.object({
 })
 
 type FormValues = z.infer<typeof schema>
+
+const linkClass = 'font-semibold text-primary-text underline underline-offset-2'
+
+/**
+ * What a new staff member starts with (DEC-051): the opening hours in short («Lun – Ven
+ * 09:00–13:00 · 14:30–19:00»), or a warning that without them they start closed every day.
+ */
+function StartingHours({ opening }: { opening: WorkingInterval[] }) {
+  const { t } = useTranslation('admin')
+  const day = (d: WeekDay) => t(`schedule.daysShort.${d}`)
+
+  if (opening.length === 0) {
+    return (
+      <section
+        aria-labelledby="starting-hours-title"
+        className="flex gap-3 rounded-card bg-warning-soft p-4"
+      >
+        <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-warning" />
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <h3 id="starting-hours-title" className="font-semibold">
+            {t('staff.noHoursTitle')}
+          </h3>
+          <p className="text-sm text-muted">{t('staff.noHoursText')}</p>
+          <Link to={paths.admin.settings} className={`self-start text-sm ${linkClass}`}>
+            {t('staff.setOpeningHours')}
+          </Link>
+        </div>
+      </section>
+    )
+  }
+
+  return (
+    <section
+      aria-labelledby="starting-hours-title"
+      className="flex gap-3 rounded-card bg-primary-soft p-4"
+    >
+      <Clock aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary-text" />
+      <div className="flex min-w-0 flex-col gap-2">
+        <h3 id="starting-hours-title" className="font-semibold">
+          {t('staff.hoursTitle')}
+        </h3>
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
+          {weekGroups(opening).map((group) => (
+            <div key={group.from} className="contents">
+              <dt className="text-muted">
+                {group.from === group.to
+                  ? day(group.from)
+                  : `${day(group.from)} – ${day(group.to)}`}
+              </dt>
+              <dd>{group.ranges || t('schedule.closedShort')}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="text-sm text-muted">
+          {t('staff.hoursHint')}{' '}
+          <Link to={paths.admin.schedule} className={linkClass}>
+            {t('staff.hoursLink')}
+          </Link>
+          .
+        </p>
+      </div>
+    </section>
+  )
+}
 
 interface StaffFormDialogProps {
   member: AdminStaff | null
@@ -35,6 +108,7 @@ interface StaffFormDialogProps {
 function StaffFormDialog({ member, services, nextOrder, onClose }: StaffFormDialogProps) {
   const { t } = useTranslation(['admin', 'common'])
   const save = useSaveStaff()
+  const { data: opening } = useOpeningHours()
   const {
     register,
     handleSubmit,
@@ -54,7 +128,7 @@ function StaffFormDialog({ member, services, nextOrder, onClose }: StaffFormDial
   const onSubmit = handleSubmit(async (values) => {
     try {
       await save.mutateAsync({ id: member?.id ?? null, body: values })
-      toast.success(t('saved'))
+      toast.success(!member && opening?.length ? t('staff.createdWithHours') : t('saved'))
       onClose()
     } catch (error) {
       toast.error(adminErrorMessage(t, error))
@@ -112,6 +186,7 @@ function StaffFormDialog({ member, services, nextOrder, onClose }: StaffFormDial
             />
           ))}
         </fieldset>
+        {!member && opening && <StartingHours opening={opening} />}
       </form>
     </Dialog>
   )
@@ -121,6 +196,8 @@ export default function StaffPage() {
   const { t } = useTranslation(['admin', 'common'])
   const { data: staff, isPending, error } = useAdminStaff()
   const { data: services } = useAdminServices()
+  // Loaded with the page, so «Nuovo operatore» opens with the starting hours ready.
+  useOpeningHours()
   const remove = useDeleteStaff()
   const [editing, setEditing] = useState<AdminStaff | 'new' | null>(null)
   const [toDelete, setToDelete] = useState<AdminStaff | null>(null)
@@ -148,7 +225,7 @@ export default function StaffPage() {
 
       <QueryState isPending={isPending} error={error}>
         {staff?.length === 0 && <EmptyState>{t('staff.empty')}</EmptyState>}
-        <ul className="grid animate-stagger gap-3 lg:grid-cols-2">
+        <ul className="grid animate-stagger grid-cols-1 gap-3 lg:grid-cols-2">
           {staff?.map((member) => (
             <li
               key={member.id}
