@@ -78,6 +78,14 @@ internal static class DemoDataSeeder
         };
         db.StaffMembers.AddRange(staff);
 
+        // Opening hours of the business (DEC-051): the same week the two barbers work.
+        for (var day = DayOfWeek.Monday; day <= DayOfWeek.Saturday; day++)
+        {
+            db.OpeningHours.AddRange(
+                new OpeningHours { Id = Guid.CreateVersion7(), TenantId = tenant.Id, DayOfWeek = day, StartLocal = new TimeOnly(9, 0), EndLocal = new TimeOnly(13, 0) },
+                new OpeningHours { Id = Guid.CreateVersion7(), TenantId = tenant.Id, DayOfWeek = day, StartLocal = new TimeOnly(14, 30), EndLocal = new TimeOnly(19, 0) });
+        }
+
         foreach (var member in staff)
         {
             foreach (var service in services_)

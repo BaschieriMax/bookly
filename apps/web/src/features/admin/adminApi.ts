@@ -31,6 +31,7 @@ export const adminKeys = {
   timeOff: (tenantId: string | null, staffId: string) =>
     ['admin', tenantId, 'staff', staffId, 'time-off'] as const,
   settings: (tenantId: string | null) => ['admin', tenantId, 'settings'] as const,
+  openingHours: (tenantId: string | null) => ['admin', tenantId, 'opening-hours'] as const,
   brand: (tenantId: string | null) => ['admin', tenantId, 'brand'] as const,
 }
 
@@ -127,6 +128,30 @@ export function useSaveWorkingHours(staffId: string) {
         })
       ).data,
     onSuccess: (data) => queryClient.setQueryData(adminKeys.hours(tenantId, staffId), data),
+  })
+}
+
+/** Opening hours of the business (DEC-051): new staff start with them; everyone can read them. */
+export function useOpeningHours() {
+  const tenantId = useTenantId()
+  return useQuery({
+    queryKey: adminKeys.openingHours(tenantId),
+    queryFn: async () => (await apiClient.get<WorkingInterval[]>('/admin/opening-hours')).data,
+    enabled: tenantId !== null,
+  })
+}
+
+export function useSaveOpeningHours() {
+  const tenantId = useTenantId()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (intervals: WorkingInterval[]) =>
+      (await apiClient.put<WorkingInterval[]>('/admin/opening-hours', { intervals })).data,
+    onSuccess: async (data) => {
+      queryClient.setQueryData(adminKeys.openingHours(tenantId), data)
+      // The public page shows them.
+      await queryClient.invalidateQueries({ queryKey: ['tenant'] })
+    },
   })
 }
 

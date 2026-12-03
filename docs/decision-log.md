@@ -1667,3 +1667,57 @@ I campi ora restano quelli del browser. Nessun cambiamento all'API.
 Status:
 Approved (Massimo, 1/12/2026)
 ```
+
+```text
+Decision:
+DEC-051 — Orario di apertura dell'attività, copiato sui nuovi operatori
+
+Context:
+Un operatore nuovo nasceva senza orari: chiuso tutti i giorni finché il titolare non andava in
+«Orari e assenze» a scriverli da zero. Massimo ha chiesto che parta con l'orario dell'attività,
+per semplificare il lavoro ai clienti di Turnora. Gli orari però esistevano solo per operatore.
+Massimo ha scelto un orario di apertura in Impostazioni, con «Usa l'orario di apertura» per gli
+operatori già presenti, «Copia su…» nell'editor degli orari (miglioramento 20) e gli orari
+sulla pagina pubblica; per le attività esistenti l'orario del primo operatore. Ha approvato il
+prototipo «Turnora – Orario di apertura» (1/12/2026).
+
+Decision:
+- Tabella OpeningHours (TenantId, DayOfWeek, StartLocal, EndLocal; ITenantOwned), stesse regole
+  di WorkingHours (WeeklyIntervals.Normalize: niente fasce vuote o sovrapposte).
+- GET /api/admin/opening-hours per tutti i membri (lo staff lo usa per i propri orari),
+  PUT solo per i titolari. Settimana intera, come gli orari degli operatori.
+- È un modello: CatalogService.CreateStaffAsync copia le fasce sul nuovo operatore nello
+  stesso SaveChanges. Cambiarlo non tocca gli operatori che ci sono già. Disponibilità e
+  prenotazioni restano calcolate sugli orari dei singoli operatori.
+- Migrazione AddOpeningHours: per ogni attività copia gli orari del primo operatore che ne ha
+  (attivi prima, poi SortOrder). Attività senza operatori o senza orari: vuoto.
+- Impostazioni: pannello «Orario di apertura» con lo stesso editor di «Orari e assenze»
+  (WeeklyHoursFields), salvato dalla stessa barra delle altre impostazioni con due richieste
+  separate, solo per ciò che è cambiato.
+- Staff: «Nuovo operatore» mostra «Parte con l'orario di apertura» con il riepilogo
+  («Lun – Sab 09:00–13:00 · 14:30–19:00»), o l'avviso arancione se l'orario manca.
+- Orari e assenze: «Usa l'orario di apertura» carica l'orario nell'editor senza salvarlo
+  (la barra lo dice: «Caricato l'orario di apertura: salva per darlo a …»); con gli orari già
+  uguali compare «Uguale all'orario di apertura».
+- Editor degli orari: «Aggiungi» e «Copia» nella riga del giorno. «Copia» apre un Radix Popover
+  con i giorni da sostituire (tutti tranne la domenica già spuntati, «Tutti gli altri giorni»
+  a tre stati). Su telefono è lo stesso popover, non un pannello dal basso: sta in 320 px e
+  scorre se lo schermo è basso.
+- Pagina pubblica: PublicTenantDto.OpeningHours e la riga «Aperto oggi · …» / «Chiuso oggi ·
+  riapre … alle …» (giorno nel fuso dell'attività) che apre la settimana. Stato in grassetto
+  con il colore del testo, non verde o rosso, perché i token success/danger non seguono il tema
+  scuro dell'attività.
+
+Alternatives:
+Copiare gli orari dal primo operatore senza un concetto nuovo (fragile: può essere un
+part-time); una tendina «Copia gli orari da…» nel form del nuovo operatore; applicare ogni
+modifica dell'orario di apertura a tutti gli operatori (cancellerebbe gli orari personalizzati).
+
+Consequences:
+La pagina pubblica mostra l'orario abituale: ferie e assenze non compaiono lì (le
+prenotazioni restano corrette). Le attività create dalla Piattaforma partono senza orario di
+apertura finché il titolare non lo imposta.
+
+Status:
+Approved (Massimo, 1/12/2026)
+```

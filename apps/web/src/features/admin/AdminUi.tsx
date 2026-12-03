@@ -127,18 +127,29 @@ export function Badge({
 /** Card section with a title, used by settings, schedule and brand pages. */
 export function Panel({
   title,
+  action,
   children,
   className = '',
 }: {
   title: string
+  /** Shown beside the title; it wraps below it on narrow screens. */
+  action?: ReactNode
   children: ReactNode
   className?: string
 }) {
+  const heading = <h2 className="font-heading text-xl font-semibold">{title}</h2>
   return (
     <section
       className={`flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface p-5 sm:p-6 ${className}`}
     >
-      <h2 className="font-heading text-xl font-semibold">{title}</h2>
+      {action ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {heading}
+          {action}
+        </div>
+      ) : (
+        heading
+      )}
       {children}
     </section>
   )

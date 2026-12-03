@@ -73,6 +73,22 @@ public sealed class CatalogService(AppDbContext db, AdminContext admin)
     public async Task<ServiceResult<AdminStaffDto>> CreateStaffAsync(SaveStaffRequest request, CancellationToken cancellationToken)
     {
         var staff = new StaffMember { Id = Guid.CreateVersion7(), TenantId = admin.TenantId, DisplayName = request.DisplayName.Trim() };
+
+        // A new staff member starts with the business opening hours (DEC-051), saved together with them.
+        var opening = await db.OpeningHours.AsNoTracking().ToListAsync(cancellationToken);
+        foreach (var interval in opening)
+        {
+            staff.WorkingHours.Add(new WorkingHours
+            {
+                Id = Guid.CreateVersion7(),
+                TenantId = admin.TenantId,
+                StaffMemberId = staff.Id,
+                DayOfWeek = interval.DayOfWeek,
+                StartLocal = interval.StartLocal,
+                EndLocal = interval.EndLocal,
+            });
+        }
+
         db.StaffMembers.Add(staff);
         return await SaveStaffAsync(staff, request, cancellationToken);
     }

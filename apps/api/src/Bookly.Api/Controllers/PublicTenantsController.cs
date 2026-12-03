@@ -40,6 +40,10 @@ public sealed class PublicTenantsController(
             .Where(l => l.TenantId == tenant.Id)
             .Select(l => new { HasIcon = l.IconData != null })
             .SingleOrDefaultAsync(cancellationToken);
+        var openingHours = await db.OpeningHours.AsNoTracking()
+            .OrderBy(o => o.DayOfWeek).ThenBy(o => o.StartLocal)
+            .Select(o => new OpeningIntervalDto((int)o.DayOfWeek, o.StartLocal, o.EndLocal))
+            .ToListAsync(cancellationToken);
         return Ok(new PublicTenantDto(
             tenant.Slug,
             tenant.Name,
@@ -48,7 +52,8 @@ public sealed class PublicTenantsController(
             tenant.TimeZone,
             tenant.CancellationWindowHours,
             tenant.BookingHorizonDays,
-            new TenantBrandDto(tenant.BrandPrimaryColor, tenant.BrandGround.ToString(), tenant.BrandHeadingFont.ToString(), logo is not null, logo?.HasIcon == true)));
+            new TenantBrandDto(tenant.BrandPrimaryColor, tenant.BrandGround.ToString(), tenant.BrandHeadingFont.ToString(), logo is not null, logo?.HasIcon == true),
+            openingHours));
     }
 
     [HttpGet("logo")]

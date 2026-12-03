@@ -29,6 +29,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
 
     public DbSet<WorkingHours> WorkingHours => Set<WorkingHours>();
 
+    public DbSet<OpeningHours> OpeningHours => Set<OpeningHours>();
+
     public DbSet<TimeOff> TimeOffs => Set<TimeOff>();
 
     public DbSet<Appointment> Appointments => Set<Appointment>();
