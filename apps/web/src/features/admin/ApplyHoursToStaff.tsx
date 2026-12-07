@@ -10,7 +10,7 @@ interface ApplyHoursToStaffProps {
 }
 
 /**
- * «Applica anche agli operatori» (DEC-052): shown under the opening hours while they have unsaved
+ * «Applica anche agli operatori» (DEC-053): shown under the opening hours while they have unsaved
  * changes. The ticked staff members get a copy of the new week in the same save, replacing their
  * own weekly hours. Nobody is ticked by default, because their hours may differ on purpose.
  */

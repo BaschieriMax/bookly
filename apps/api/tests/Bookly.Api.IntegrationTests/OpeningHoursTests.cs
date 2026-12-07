@@ -9,7 +9,7 @@ namespace Bookly.Api.IntegrationTests;
 
 /// <summary>
 /// DEC-051: opening hours of the business, copied into every new staff member and shown on the public page.
-/// DEC-052: when they change, the owner can apply them to the staff members they tick.
+/// DEC-053: when they change, the owner can apply them to the staff members they tick.
 /// </summary>
 [Collection(DatabaseCollection.Name)]
 public sealed class OpeningHoursTests(PostgresFixture database) : IDisposable

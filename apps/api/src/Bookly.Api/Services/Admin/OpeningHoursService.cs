@@ -9,7 +9,7 @@ namespace Bookly.Api.Services.Admin;
 /// <summary>
 /// Weekly opening hours of the current tenant (DEC-051). Everyone in the business can read them
 /// (staff use them in "Orari e assenze"); only owners change them. Changing them touches the
-/// hours of existing staff members only when the owner ticks them (DEC-052).
+/// hours of existing staff members only when the owner ticks them (DEC-053).
 /// </summary>
 public sealed class OpeningHoursService(AppDbContext db, AdminContext admin)
 {

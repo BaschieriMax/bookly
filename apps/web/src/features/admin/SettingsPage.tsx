@@ -54,7 +54,7 @@ type FormValues = z.infer<typeof schema>
 interface SettingsFormProps {
   settings: TenantSettings
   openingHours: WorkingInterval[]
-  /** Staff the new opening hours can be applied to (DEC-052); empty while loading or on error. */
+  /** Staff the new opening hours can be applied to (DEC-053); empty while loading or on error. */
   staff: AdminStaff[]
 }
 

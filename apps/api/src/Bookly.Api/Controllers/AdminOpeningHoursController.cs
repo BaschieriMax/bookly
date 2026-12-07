@@ -9,7 +9,7 @@ namespace Bookly.Api.Controllers;
 /// <summary>
 /// Weekly opening hours of the current tenant (DEC-051): readable by every member (staff copy
 /// them into their own hours), changed only by owners, who can also apply them to the staff
-/// members they tick (DEC-052).
+/// members they tick (DEC-053).
 /// </summary>
 [ApiController]
 [Route("api/admin/opening-hours")]

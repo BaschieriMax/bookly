@@ -49,7 +49,7 @@ public sealed record SaveWorkingHoursRequest([Required, MaxLength(70)] IReadOnly
 
 /// <summary>
 /// The business opening hours (DEC-051) and, optionally, the staff members whose weekly hours
-/// become a copy of them in the same save (DEC-052). Their time off and appointments are untouched.
+/// become a copy of them in the same save (DEC-053). Their time off and appointments are untouched.
 /// </summary>
 public sealed record SaveOpeningHoursRequest(
     [Required, MaxLength(70)] IReadOnlyList<WorkingIntervalDto> Intervals,

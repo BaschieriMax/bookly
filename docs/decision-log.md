@@ -1724,7 +1724,7 @@ Approved (Massimo, 1/12/2026)
 
 ```text
 Decision:
-DEC-052 — Orario di apertura applicato agli operatori spuntati
+DEC-053 — Orario di apertura applicato agli operatori spuntati
 
 Context:
 Con DEC-051 cambiare l'orario di apertura non toccava gli operatori già presenti: per ognuno il

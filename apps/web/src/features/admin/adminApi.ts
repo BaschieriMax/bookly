@@ -143,7 +143,7 @@ export function useOpeningHours() {
 
 export interface SaveOpeningHoursInput {
   intervals: WorkingInterval[]
-  /** Staff members whose weekly hours become a copy of the new opening hours (DEC-052). */
+  /** Staff members whose weekly hours become a copy of the new opening hours (DEC-053). */
   applyToStaffIds?: string[]
 }
 

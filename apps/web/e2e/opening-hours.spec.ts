@@ -64,7 +64,7 @@ test("customers see today's opening hours and the whole week", async ({ page, br
   if (browserName !== 'firefox') await expectAccessible(page)
 })
 
-test('a change of the opening hours goes to the staff the owner ticks (DEC-052)', async ({
+test('a change of the opening hours goes to the staff the owner ticks (DEC-053)', async ({
   page,
   browserName,
 }) => {

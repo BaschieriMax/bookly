@@ -380,7 +380,7 @@ describe('SettingsPage', () => {
     expect(screen.queryByText('Modifiche non salvate')).not.toBeInTheDocument()
   })
 
-  it('applies the new opening hours to the ticked staff only (DEC-052)', async () => {
+  it('applies the new opening hours to the ticked staff only (DEC-053)', async () => {
     asOwner()
     let body: unknown = null
     server.use(
@@ -433,7 +433,7 @@ describe('SettingsPage', () => {
     expect(screen.queryByRole('group', { name: 'Applica anche agli operatori' })).toBeNull()
   })
 
-  it('forgets the ticks when the opening hours change is discarded (DEC-052)', async () => {
+  it('forgets the ticks when the opening hours change is discarded (DEC-053)', async () => {
     asOwner()
     renderApp('/admin/impostazioni')
 
