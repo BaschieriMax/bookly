@@ -245,10 +245,14 @@ export const handlers = [
   http.get('/api/admin/staff/:id/working-hours', () => HttpResponse.json(adminHours)),
   http.get('/api/admin/opening-hours', () => HttpResponse.json(adminOpeningHours)),
   http.get('/api/admin/staff/:id/time-off', () => HttpResponse.json(adminTimeOff)),
+  http.get('/api/admin/closures', () => HttpResponse.json([])),
   http.get('/api/admin/settings', () => HttpResponse.json(adminSettings)),
   http.get('/api/admin/brand', () => HttpResponse.json(adminBrand)),
   http.get('/api/public/tenants/barberia-demo', () => HttpResponse.json(demoTenant)),
   http.get('/api/public/tenants/barberia-demo/services', () => HttpResponse.json(demoServices)),
+  http.get('/api/public/tenants/:slug/closures', () =>
+    HttpResponse.json({ today: '2026-08-01', closures: [] }),
+  ),
   http.get('/api/public/tenants/barberia-demo/availability/days', ({ request }) => {
     const url = new URL(request.url)
     const from = url.searchParams.get('from')!

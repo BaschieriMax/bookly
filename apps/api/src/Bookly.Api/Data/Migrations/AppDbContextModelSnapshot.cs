@@ -755,6 +755,43 @@ namespace Bookly.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Bookly.Api.Entities.TenantClosure", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "EndDate");
+
+                    b.ToTable("TenantClosures", t =>
+                        {
+                            t.HasCheckConstraint("CK_TenantClosures_Range", "\"EndDate\" >= \"StartDate\"");
+                        });
+                });
+
             modelBuilder.Entity("Bookly.Api.Entities.TenantCustomer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1211,6 +1248,15 @@ namespace Bookly.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Suspension");
+                });
+
+            modelBuilder.Entity("Bookly.Api.Entities.TenantClosure", b =>
+                {
+                    b.HasOne("Bookly.Api.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Bookly.Api.Entities.TenantCustomer", b =>

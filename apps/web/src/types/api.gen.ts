@@ -344,6 +344,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/closures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClosureDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateClosureRequest"];
+                    "text/json": components["schemas"]["CreateClosureRequest"];
+                    "application/*+json": components["schemas"]["CreateClosureRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreatedClosureDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/closures/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/customers": {
         parameters: {
             query?: never;
@@ -3092,6 +3216,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/tenants/{slug}/closures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicClosuresDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/tenants/{slug}/availability": {
         parameters: {
             query?: never;
@@ -3275,6 +3445,14 @@ export interface components {
             primaryColor: null | string;
             timeZone: string;
         };
+        CalendarClosureDto: {
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+            kind: string;
+            label: null | string;
+        };
         CalendarCustomerDto: {
             firstName: string;
             lastName: string;
@@ -3294,6 +3472,7 @@ export interface components {
             workingHours: components["schemas"]["CalendarHoursDto"][];
             timeOff: components["schemas"]["CalendarTimeOffDto"][];
             appointments: components["schemas"]["AdminAppointmentDto"][];
+            closures: components["schemas"]["CalendarClosureDto"][];
         };
         CalendarHoursDto: {
             /** Format: uuid */
@@ -3326,6 +3505,16 @@ export interface components {
         CancelAppointmentByBusinessRequest: {
             reason: null | string;
         };
+        ClosureDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+            kind: string;
+            label: null | string;
+        };
         ConfirmEmailRequest: {
             /** Format: uuid */
             userId: string;
@@ -3357,6 +3546,19 @@ export interface components {
             note: null | string;
             notifyCustomer: boolean;
             allowOutsideHours: boolean;
+        };
+        CreateClosureRequest: {
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+            kind: string;
+            label: null | string;
+        };
+        CreatedClosureDto: {
+            closure: components["schemas"]["ClosureDto"];
+            /** Format: int32 */
+            conflictingAppointments: number;
         };
         CreatedTimeOffDto: {
             timeOff: components["schemas"]["TimeOffDto"];
@@ -3675,6 +3877,19 @@ export interface components {
             date: string;
             timeZone: string;
             slots: components["schemas"]["PublicSlotDto"][];
+        };
+        PublicClosureDto: {
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+            kind: string;
+            label: null | string;
+        };
+        PublicClosuresDto: {
+            /** Format: date */
+            today: string;
+            closures: components["schemas"]["PublicClosureDto"][];
         };
         PublicDayDto: {
             /** Format: date */

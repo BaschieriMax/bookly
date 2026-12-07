@@ -51,3 +51,9 @@ public sealed record PublicAvailabilityDto(DateOnly Date, string TimeZone, IRead
 public sealed record PublicDayDto(DateOnly Date, bool Available);
 
 public sealed record PublicDaysDto(string TimeZone, IReadOnlyList<PublicDayDto> Days);
+
+/// <summary>Closed days of the business (DEC-054), both inclusive; adjacent closures are joined.</summary>
+public sealed record PublicClosureDto(DateOnly StartDate, DateOnly EndDate, string Kind, string? Label);
+
+/// <summary>Today in the tenant's time zone and the closures from today to the booking horizon.</summary>
+public sealed record PublicClosuresDto(DateOnly Today, IReadOnlyList<PublicClosureDto> Closures);

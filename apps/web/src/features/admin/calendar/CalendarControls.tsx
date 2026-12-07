@@ -339,13 +339,22 @@ interface WeekStripProps {
   /** Appointments shown per day (after the filters). */
   countOf: (day: string) => number
   onSelect: (day: string) => void
+  /** Days the whole business is closed (DEC-054): "chiuso" instead of the dot. */
+  closedDays?: ReadonlySet<string>
 }
 
 /**
  * Phones, week view: the seven days in a row, a dot under the days with appointments; the list
  * below shows the chosen day instead of seven "Nessun appuntamento" blocks (DEC-041).
  */
-export function WeekStrip({ days, selected, today, countOf, onSelect }: WeekStripProps) {
+export function WeekStrip({
+  days,
+  selected,
+  today,
+  countOf,
+  onSelect,
+  closedDays,
+}: WeekStripProps) {
   const { t } = useTranslation('admin')
   return (
     <div role="group" aria-label={t('calendar.weekDays')} className="grid grid-cols-7 gap-1">
@@ -374,10 +383,16 @@ export function WeekStrip({ days, selected, today, countOf, onSelect }: WeekStri
                 ? t('calendar.dayCount', { date: month, count })
                 : t('calendar.dayEmpty', { date: month })}
             </span>
-            <span
-              aria-hidden="true"
-              className={`size-1.5 rounded-pill ${count > 0 ? (isSelected ? 'bg-primary-fg' : 'bg-primary') : 'bg-transparent'}`}
-            />
+            {closedDays?.has(day) ? (
+              <span className="text-[10px] leading-none font-semibold">
+                {t('closures.closedShort')}
+              </span>
+            ) : (
+              <span
+                aria-hidden="true"
+                className={`size-1.5 rounded-pill ${count > 0 ? (isSelected ? 'bg-primary-fg' : 'bg-primary') : 'bg-transparent'}`}
+              />
+            )}
           </button>
         )
       })}

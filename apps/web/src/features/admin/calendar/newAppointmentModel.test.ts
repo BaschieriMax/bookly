@@ -24,6 +24,7 @@ const day: Calendar = {
     { staffId: ANNA, dayOfWeek: 1, start: '09:00:00', end: '13:00:00' },
     { staffId: ANNA, dayOfWeek: 1, start: '14:00:00', end: '19:00:00' },
   ],
+  closures: [],
   timeOff: [
     {
       id: 't',
@@ -64,8 +65,31 @@ describe('checkSlot', () => {
     expect(check('09:00', BRUNO).outsideHours).toBe(true) // no hours at all
   })
 
+  it('flags a day the whole business is closed (DEC-054)', () => {
+    const closed = {
+      ...day,
+      closures: [{ startDate: '2099-03-02', endDate: '2099-03-02', kind: 'Holiday', label: null }],
+    }
+    const at = (time: string) =>
+      checkSlot({
+        calendar: closed,
+        staffId: ANNA,
+        date: '2099-03-02',
+        time,
+        durationMinutes: 30,
+        bufferMinutes: 10,
+      })
+    expect(at('09:00').closed).toBe(true)
+    expect(at('09:00').outsideHours).toBe(false)
+    expect(check('09:00').closed).toBe(false)
+  })
+
   it('stays silent when the calendar does not cover the date', () => {
-    expect(check('10:00', ANNA, '2099-03-03')).toEqual({ clash: null, outsideHours: false })
+    expect(check('10:00', ANNA, '2099-03-03')).toEqual({
+      clash: null,
+      outsideHours: false,
+      closed: false,
+    })
     expect(
       checkSlot({
         calendar: undefined,
@@ -75,7 +99,7 @@ describe('checkSlot', () => {
         durationMinutes: 30,
         bufferMinutes: 0,
       }),
-    ).toEqual({ clash: null, outsideHours: false })
+    ).toEqual({ clash: null, outsideHours: false, closed: false })
   })
 })
 

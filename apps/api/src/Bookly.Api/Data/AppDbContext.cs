@@ -33,6 +33,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
 
     public DbSet<TimeOff> TimeOffs => Set<TimeOff>();
 
+    public DbSet<TenantClosure> TenantClosures => Set<TenantClosure>();
+
     public DbSet<Appointment> Appointments => Set<Appointment>();
 
     public DbSet<TenantCustomer> TenantCustomers => Set<TenantCustomer>();

@@ -27,6 +27,8 @@
       "invalid_status": "L'appuntamento non è più confermato: ricarica il calendario.",
       "not_started": "Puoi segnarlo solo dopo l'inizio dell'appuntamento.",
       "in_past": "Scegli un orario futuro.",
+      "business_closed": "L'attività è chiusa in quel giorno (Orari e assenze › Chiusure dell'attività).",
+      "overlapping_closure": "Questi giorni si sovrappongono a un'altra chiusura.",
       "outside_working_hours": "L'orario è fuori dal turno dell'operatore o durante un'assenza: spunta «Inserisci comunque» per confermare.",
       "customer_required": "Scegli un cliente o inseriscine uno nuovo.",
       "customer_not_found": "Cliente non trovato: cercalo di nuovo o inseriscilo come nuovo."
@@ -101,6 +103,29 @@
     "noHoursText": "L'operatore partirà chiuso tutti i giorni: non riceve prenotazioni finché non gli dai degli orari.",
     "setOpeningHours": "Imposta l'orario di apertura",
     "createdWithHours": "Operatore aggiunto: parte con l'orario di apertura."
+  },
+  "closures": {
+    "title": "Chiusure dell'attività",
+    "lead": "Ferie e festivi valgono per tutti gli operatori: in quei giorni nessuno può prenotare online e la tua pagina lo dice ai clienti.",
+    "empty": "Nessuna chiusura in programma.",
+    "add": "Aggiungi chiusura",
+    "newTitle": "Nuova chiusura",
+    "kindLabel": "Perché chiudi",
+    "kinds": {
+      "Vacation": "Ferie",
+      "Holiday": "Festività",
+      "Other": "Altro"
+    },
+    "label": "Nome (facoltativo)",
+    "labelHint": "Per esempio «Natale» o «Ferie estive». Compare sulla pagina pubblica.",
+    "preview": "I clienti vedranno",
+    "added": "Chiusura aggiunta.",
+    "conflicts_one": "In quei giorni c'è già {{count}} appuntamento confermato. Non lo annullo da solo: spostalo o annullalo dal calendario.",
+    "conflicts_other": "In quei giorni ci sono già {{count}} appuntamenti confermati. Non li annullo da solo: spostali o annullali dal calendario.",
+    "delete": "Elimina la chiusura {{period}}",
+    "calendarTitle": "Attività chiusa · {{kind}}",
+    "calendarLead": "Nessuno può prenotare online e in «Nuovo appuntamento» non ci sono orari liberi. Puoi inserire lo stesso un appuntamento con «Altro orario»: ti chiedo conferma.",
+    "closedShort": "chiuso"
   },
   "schedule": {
     "title": "Orari e assenze",
@@ -357,6 +382,7 @@
       "summary": "{{service}}: dalle {{start}} alle {{end}} con {{staff}}.",
       "clash": "{{staff}} è occupato dalle {{start}} alle {{end}}. Scegli un altro orario o operatore.",
       "outside": "Fuori dall'orario di lavoro di {{staff}} o durante un'assenza.",
+      "outsideClosed": "In questo giorno l'attività è chiusa (Orari e assenze › Chiusure dell'attività).",
       "outsideConfirm": "Inserisci comunque",
       "customer": "Cliente",
       "searchLabel": "Cerca cliente per nome, telefono o email",

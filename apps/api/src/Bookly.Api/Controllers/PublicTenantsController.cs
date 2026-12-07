@@ -4,6 +4,7 @@ using Bookly.Api.DTOs.Public;
 using Bookly.Api.Entities;
 using Bookly.Api.Infrastructure.Http;
 using Bookly.Api.Infrastructure.Seo;
+using Bookly.Api.Services.Admin;
 using Bookly.Api.Services.Availability;
 using Bookly.Api.Tenancy;
 using Microsoft.AspNetCore.Authorization;
@@ -170,6 +171,29 @@ public sealed class PublicTenantsController(
             .ToListAsync(cancellationToken);
 
         return Ok(services);
+    }
+
+    /// <summary>
+    /// Closures from today to the booking horizon (DEC-054), for the notice on the public page
+    /// ("Chiuso per ferie fino al …"). Closed days already offer no slots.
+    /// </summary>
+    [HttpGet("closures")]
+    [ProducesResponseType<PublicClosuresDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ClosuresList(string slug, CancellationToken cancellationToken)
+    {
+        var tenant = await tenants.ResolveAsync(slug, cancellationToken);
+        if (tenant is null)
+        {
+            return TenantNotFound();
+        }
+
+        var today = availability.TodayFor(tenant);
+        // Joined over a wider range, so a run that goes past the horizon still says when it ends.
+        var closures = Closures.Merge(await Closures.LoadAsync(db, today, today.AddDays(tenant.BookingHorizonDays + ClosureService.MaxDays), cancellationToken))
+            .Where(c => c.StartDate <= today.AddDays(tenant.BookingHorizonDays));
+
+        return Ok(new PublicClosuresDto(today, [.. closures.Select(c => new PublicClosureDto(c.StartDate, c.EndDate, c.Kind.ToString(), c.Label))]));
     }
 
     /// <summary>Free start times of a service on a day, in the tenant's local offset.</summary>

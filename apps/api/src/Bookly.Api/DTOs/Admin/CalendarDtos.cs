@@ -36,6 +36,9 @@ public sealed record CalendarHoursDto(Guid StaffId, int DayOfWeek, TimeOnly Star
 
 public sealed record CalendarTimeOffDto(Guid Id, Guid StaffId, DateTimeOffset Start, DateTimeOffset End, string? Reason);
 
+/// <summary>Days on which the whole business is closed (DEC-054), both inclusive.</summary>
+public sealed record CalendarClosureDto(DateOnly StartDate, DateOnly EndDate, string Kind, string? Label);
+
 /// <summary>Everything the calendar needs for a range of local days, in one request.</summary>
 public sealed record CalendarDto(
     string TimeZone,
@@ -44,7 +47,8 @@ public sealed record CalendarDto(
     IReadOnlyList<CalendarStaffDto> Staff,
     IReadOnlyList<CalendarHoursDto> WorkingHours,
     IReadOnlyList<CalendarTimeOffDto> TimeOff,
-    IReadOnlyList<AdminAppointmentDto> Appointments);
+    IReadOnlyList<AdminAppointmentDto> Appointments,
+    IReadOnlyList<CalendarClosureDto> Closures);
 
 /// <summary>New local date and time in the tenant's time zone; optionally another staff member.</summary>
 public sealed record MoveAppointmentRequest(
