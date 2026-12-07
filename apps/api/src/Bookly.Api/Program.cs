@@ -49,6 +49,7 @@ builder.Services.AddScoped<BookingService>();
 builder.Services.AddScoped<AdminContext>();
 builder.Services.AddScoped<CatalogService>();
 builder.Services.AddScoped<ScheduleService>();
+builder.Services.AddScoped<ClosureService>();
 builder.Services.AddScoped<TenantSettingsService>();
 builder.Services.AddScoped<CalendarService>();
 builder.Services.AddScoped<CustomerDirectoryService>();

@@ -48,6 +48,7 @@ function calendar(from: string, to: string, appointments: AdminAppointment[]): C
     to,
     staff: [{ id: ANNA, displayName: 'Anna', isActive: true, isMe: false }],
     workingHours: [{ staffId: ANNA, dayOfWeek: 1, start: '09:00:00', end: '13:00:00' }],
+    closures: [],
     timeOff: [],
     appointments,
   }
@@ -316,6 +317,28 @@ describe('CalendarPage', () => {
       await within(created).findByRole('button', { name: /Mario Rossi/, pressed: true }),
     ).toBeInTheDocument()
     expect(within(created).getByRole('combobox', { name: 'Servizio' })).toHaveTextContent('Taglio')
+  })
+
+  it('marks the days the whole business is closed (DEC-054)', async () => {
+    asOwner()
+    server.use(
+      http.get('/api/admin/calendar', ({ request }) => {
+        const url = new URL(request.url)
+        return HttpResponse.json({
+          ...calendar(url.searchParams.get('from')!, url.searchParams.get('to')!, []),
+          closures: [
+            { startDate: '2099-03-03', endDate: '2099-03-04', kind: 'Vacation', label: 'Ferie' },
+          ],
+        })
+      }),
+    )
+    renderApp('/admin?data=2099-03-04&vista=settimana')
+
+    const notice = await screen.findByRole('note')
+    expect(notice).toHaveTextContent('Attività chiusa · Ferie')
+    expect(notice).toHaveTextContent('mar 3 marzo – mer 4 marzo · Ferie')
+    // The phone week strip says "chiuso" under those days.
+    expect(screen.getByRole('button', { name: /^mer 4 .*chiuso$/ })).toBeInTheDocument()
   })
 
   it('navigates by week and keeps the state in the URL', async () => {

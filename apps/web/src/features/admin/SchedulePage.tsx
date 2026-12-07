@@ -5,6 +5,7 @@ import { Select } from '@/components/ui/Select'
 import { initials } from '@/lib/initials'
 import { useAdminStaff, useWorkingHours } from './adminApi'
 import { AdminPageHeader, EmptyState, QueryState } from './AdminUi'
+import { ClosuresPanel } from './ClosuresPanel'
 import { TimeOffPanel } from './TimeOffPanel'
 import { useActiveMembership } from './useAdminRole'
 import { WeeklyHoursEditor } from './WeeklyHoursEditor'
@@ -32,6 +33,8 @@ export default function SchedulePage() {
   return (
     <section className="flex flex-col gap-6">
       <AdminPageHeader title={t('schedule.title')} lead={t('schedule.lead')} />
+      {/* The whole business, before the single staff member (DEC-054). */}
+      {isOwner && <ClosuresPanel />}
       <QueryState isPending={isPending} error={error}>
         {editable.length === 0 && <EmptyState>{t('schedule.noStaff')}</EmptyState>}
         {editable.length > 1 && (

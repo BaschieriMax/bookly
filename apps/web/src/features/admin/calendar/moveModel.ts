@@ -1,6 +1,6 @@
 import { addDays } from '@/lib/format'
 import type { AdminAppointment, Calendar, CalendarHours } from '@/types/api'
-import { dateOf, minutesOf, workingIntervals } from './calendarModel'
+import { closureOn, dateOf, minutesOf, workingIntervals } from './calendarModel'
 import { SLOT_STEP, checkSlot, toTime } from './newAppointmentModel'
 
 /**
@@ -54,8 +54,8 @@ export interface OpenSlotInput {
 /**
  * Free start times (minutes since midnight, every 15 minutes) of a staff member on a date:
  * inside working hours with the buffer, outside time off, not overlapping another confirmed
- * appointment. Used by "Sposta" and by "Nuovo appuntamento". Null while the calendar does not
- * cover the date yet.
+ * appointment, on a day the business is open (DEC-054). Used by "Sposta" and by "Nuovo
+ * appuntamento". Null while the calendar does not cover the date yet.
  */
 export function openSlots({
   calendar,
@@ -68,6 +68,7 @@ export function openSlots({
   skip = null,
 }: OpenSlotInput): number[] | null {
   if (!calendar || calendar.from > date || calendar.to < date) return null
+  if (closureOn(calendar.closures, date)) return []
   const length = durationMinutes + bufferMinutes
 
   const slots: number[] = []

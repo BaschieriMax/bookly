@@ -18,6 +18,7 @@ import { useAdminServices, useAdminStaff } from '../adminApi'
 import { AdminPageHeader, EmptyState, PageAction, QueryState } from '../AdminUi'
 import { useActiveMembership } from '../useAdminRole'
 import { Agenda } from './Agenda'
+import { ClosedDaysNotice } from './ClosedDaysNotice'
 import { initials } from '@/lib/initials'
 import { AppointmentDialog } from './AppointmentDialog'
 import type { MovePreview } from './moveModel'
@@ -32,6 +33,7 @@ import {
   ALL_STAFF,
 } from './CalendarControls'
 import {
+  closureOn,
   dateOf,
   daysBetween,
   nowMinutesIn,
@@ -225,6 +227,7 @@ export default function CalendarPage() {
           <>
             {/* The week is a list up to 1024 px: on tablets seven columns were too narrow to read
                 (DEC-045). The day keeps the grid from 768 px. */}
+            <ClosedDaysNotice closures={data.closures} days={days} />
             <div className={`flex flex-col gap-4 ${view === 'week' ? 'lg:hidden' : 'md:hidden'}`}>
               {view === 'week' && (
                 <WeekStrip
@@ -233,6 +236,7 @@ export default function CalendarPage() {
                   today={today}
                   countOf={(day) => appointments.filter((a) => dateOf(a.start) === day).length}
                   onSelect={(day) => update({ [DATE_PARAM]: day })}
+                  closedDays={new Set(days.filter((day) => closureOn(data.closures, day)))}
                 />
               )}
               <Agenda

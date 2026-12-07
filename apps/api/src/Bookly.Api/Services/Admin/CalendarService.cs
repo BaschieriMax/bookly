@@ -79,6 +79,7 @@ public sealed class CalendarService(
         }
 
         var appointments = await appointmentsQuery.OrderBy(a => a.StartUtc).ThenBy(a => a.Id).ToListAsync(cancellationToken);
+        var closures = await Closures.LoadAsync(db, from, to, cancellationToken);
         var now = timeProvider.GetUtcNow();
 
         return ServiceResult<CalendarDto>.Ok(new CalendarDto(
@@ -89,7 +90,8 @@ public sealed class CalendarService(
             hours,
             [.. timeOff.Select(t => new CalendarTimeOffDto(
                 t.Id, t.StaffMemberId, TimeZoneInfo.ConvertTime(t.StartUtc, timeZone), TimeZoneInfo.ConvertTime(t.EndUtc, timeZone), t.Reason))],
-            [.. appointments.Select(a => ToDto(a, timeZone, now))]));
+            [.. appointments.Select(a => ToDto(a, timeZone, now))],
+            [.. closures.Select(c => new CalendarClosureDto(c.StartDate, c.EndDate, c.Kind.ToString(), c.Label))]));
     }
 
     /// <summary>
@@ -148,6 +150,11 @@ public sealed class CalendarService(
 
         var newEnd = newStart + (appointment.EndUtc - appointment.StartUtc);
         var newBlockedUntil = newStart + (appointment.BlockedUntilUtc - appointment.StartUtc);
+
+        if (await IsClosedAsync(request.Date, cancellationToken))
+        {
+            return BusinessClosed();
+        }
 
         if (!await IsWithinWorkingHoursAsync(target.Id, request.Date, newStart, newBlockedUntil, timeZone, cancellationToken)
             || await db.TimeOffs.AnyAsync(t => t.StaffMemberId == target.Id && t.StartUtc < newBlockedUntil && t.EndUtc > newStart, cancellationToken))
@@ -240,6 +247,13 @@ public sealed class CalendarService(
 
         var end = start.AddMinutes(service.DurationMinutes);
         var blockedUntil = end.AddMinutes(service.BufferMinutes);
+
+        // A closed day (DEC-054) is like time off: the business can still enter it on purpose.
+        if (!request.AllowOutsideHours && await IsClosedAsync(request.Date, cancellationToken))
+        {
+            return BusinessClosed();
+        }
+
         if (!request.AllowOutsideHours
             && (!await IsWithinWorkingHoursAsync(staff.Id, request.Date, start, blockedUntil, timeZone, cancellationToken)
                 || await db.TimeOffs.AnyAsync(t => t.StaffMemberId == staff.Id && t.StartUtc < blockedUntil && t.EndUtc > start, cancellationToken)))
@@ -476,6 +490,13 @@ public sealed class CalendarService(
             ? (null, StaffScope())
             : (appointment, null);
     }
+
+    private async Task<bool> IsClosedAsync(DateOnly date, CancellationToken cancellationToken) =>
+        (await Closures.LoadAsync(db, date, date, cancellationToken)).Count > 0;
+
+    private static ServiceResult<AdminAppointmentDto> BusinessClosed() =>
+        ServiceResult<AdminAppointmentDto>.Fail(
+            StatusCodes.Status422UnprocessableEntity, ErrorCodes.BusinessClosed, "The business is closed on that day.");
 
     private async Task<bool> IsWithinWorkingHoursAsync(
         Guid staffId, DateOnly date, DateTimeOffset start, DateTimeOffset end, TimeZoneInfo timeZone, CancellationToken cancellationToken)

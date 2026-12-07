@@ -37,6 +37,8 @@ internal static class ErrorCodes
     public const string NotStarted = "admin.not_started";
     public const string InPast = "admin.in_past";
     public const string OutsideWorkingHours = "admin.outside_working_hours";
+    public const string BusinessClosed = "admin.business_closed";
+    public const string OverlappingClosure = "admin.overlapping_closure";
     public const string CustomerRequired = "admin.customer_required";
     public const string CustomerNotFound = "admin.customer_not_found";
     public const string SlugTaken = "platform.slug_taken";

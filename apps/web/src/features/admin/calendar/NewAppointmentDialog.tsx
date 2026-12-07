@@ -153,8 +153,8 @@ export function NewAppointmentDialog({ start, timeZone, onClose }: NewAppointmen
         durationMinutes: service?.durationMinutes ?? 0,
         bufferMinutes: service?.bufferMinutes ?? 0,
       })
-    : { clash: null, outsideHours: false }
-  const needsConfirmation = check.outsideHours || serverSaysOutside
+    : { clash: null, outsideHours: false, closed: false }
+  const needsConfirmation = check.outsideHours || check.closed || serverSaysOutside
 
   const customerCheck = customer?.kind === 'new' ? customerSchema.safeParse(customer.input) : null
   const customerErrors: NewCustomerErrors = {}
@@ -230,7 +230,10 @@ export function NewAppointmentDialog({ start, timeZone, onClose }: NewAppointmen
       onClose()
     } catch (error) {
       // The calendar shown was out of date: show the warning and let the user confirm.
-      if (isApiError(error) && error.code === 'admin.outside_working_hours') {
+      if (
+        isApiError(error) &&
+        (error.code === 'admin.outside_working_hours' || error.code === 'admin.business_closed')
+      ) {
         setServerSaysOutside(true)
       }
       toast.error(adminErrorMessage(t, error))
@@ -241,7 +244,9 @@ export function NewAppointmentDialog({ start, timeZone, onClose }: NewAppointmen
     <div className="flex flex-col gap-1 rounded-control bg-warning-soft p-3 text-sm text-warning">
       <p className="flex gap-2">
         <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-        {t('calendar.new.outside', { staff: staff.displayName })}
+        {check.closed
+          ? t('calendar.new.outsideClosed')
+          : t('calendar.new.outside', { staff: staff.displayName })}
       </p>
       <CheckboxField
         label={t('calendar.new.outsideConfirm')}

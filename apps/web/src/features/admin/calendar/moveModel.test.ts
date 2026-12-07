@@ -39,6 +39,7 @@ const day: Calendar = {
     { staffId: ANNA, dayOfWeek: 1, start: '15:00:00', end: '17:30:00' },
     { staffId: BRUNO, dayOfWeek: 2, start: '09:00:00', end: '10:00:00' },
   ],
+  closures: [],
   timeOff: [
     {
       id: 't',
@@ -97,6 +98,13 @@ describe('freeSlots', () => {
 
   it('leaves out the past when the date is today', () => {
     expect(slots({ notAfterNow: 9 * 60 + 30 })).toEqual(['09:45', '10:15', '16:30', '16:45'])
+  })
+
+  it('offers nothing on a day the whole business is closed (DEC-054)', () => {
+    const closures = [
+      { startDate: '2099-03-01', endDate: '2099-03-02', kind: 'Vacation', label: null },
+    ]
+    expect(slots({ calendar: { ...day, closures } })).toEqual([])
   })
 
   it('waits for the calendar of the date', () => {

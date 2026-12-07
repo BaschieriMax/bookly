@@ -25,6 +25,7 @@ import { isApiError } from '@/services/apiClient'
 import type { MyAppointment, PublicService, PublicTenant } from '@/types/api'
 import { useCreateAppointment, useResendConfirmation } from './bookingApi'
 import { MonthCalendar } from '@/components/ui/MonthCalendar'
+import { ClosureNotice } from '@/features/tenant/ClosureNotice'
 import { Select } from '@/components/ui/Select'
 import { initials } from '@/lib/initials'
 import { fieldClass } from '@/components/ui/fieldStyles'
@@ -280,6 +281,9 @@ function ScheduleStep({
             })),
           ]}
         />
+
+        {/* Closed days are already disabled: the notice says why (DEC-054). */}
+        <ClosureNotice slug={tenant.slug} />
 
         <fieldset aria-busy={days.isFetching}>
           <legend className={sectionLabel}>{t('day')}</legend>

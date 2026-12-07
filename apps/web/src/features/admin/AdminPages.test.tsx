@@ -176,6 +176,57 @@ describe('SchedulePage', () => {
     })
   })
 
+  it('adds a closure of the whole business with the public wording (DEC-054)', async () => {
+    asOwner()
+    let body: unknown = null
+    server.use(
+      http.get('/api/admin/closures', () =>
+        HttpResponse.json([
+          {
+            id: 'c-1',
+            startDate: '2027-04-25',
+            endDate: '2027-04-25',
+            kind: 'Holiday',
+            label: null,
+          },
+        ]),
+      ),
+      http.post('/api/admin/closures', async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json(
+          { closure: { id: 'c-2', ...(body as object) }, conflictingAppointments: 3 },
+          { status: 201 },
+        )
+      }),
+    )
+    renderApp('/admin/orari')
+
+    const panel = (await screen.findByRole('heading', { name: "Chiusure dell'attività" }))
+      .parentElement!
+    expect(await within(panel).findByText('dom 25 aprile')).toBeInTheDocument()
+    expect(within(panel).getByText('Festività')).toBeInTheDocument()
+
+    await userEvent.click(within(panel).getByRole('button', { name: 'Aggiungi chiusura' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Nuova chiusura' })
+    await pickDate(within(dialog).getByRole('button', { name: /^Dal giorno/ }), '2027-08-09')
+    await pickDate(within(dialog).getByRole('button', { name: /^Al giorno/ }), '2027-08-22')
+    await userEvent.type(within(dialog).getByLabelText('Nome (facoltativo)'), 'Ferie estive')
+    expect(within(dialog).getByText('Chiuso per ferie dal 9 al 22 agosto')).toBeInTheDocument()
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Festività' }))
+    expect(within(dialog).getByText('Chiuso per festività dal 9 al 22 agosto')).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Ferie' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Aggiungi chiusura' }))
+
+    await expectToast(/ci sono già 3 appuntamenti confermati/)
+    expect(body).toEqual({
+      startDate: '2027-08-09',
+      endDate: '2027-08-22',
+      kind: 'Vacation',
+      label: 'Ferie estive',
+    })
+  })
+
   it('lets a staff member manage only their own schedule', async () => {
     server.use(
       http.get('/api/auth/me', () => HttpResponse.json(staffMe)),
@@ -196,6 +247,8 @@ describe('SchedulePage', () => {
     expect(await screen.findAllByLabelText('Lunedì Dalle')).toHaveLength(2)
     // A single editable operator: no selector, and it is the signed-in one.
     expect(screen.queryByLabelText('Operatore')).not.toBeInTheDocument()
+    // Closures of the whole business are the owner's (DEC-054).
+    expect(screen.queryByText("Chiusure dell'attività")).not.toBeInTheDocument()
   })
 })
 

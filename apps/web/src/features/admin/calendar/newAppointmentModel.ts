@@ -1,5 +1,12 @@
 import type { Calendar } from '@/types/api'
-import { dateOf, isCancelled, minutesOf, timeOffOnDay, workingIntervals } from './calendarModel'
+import {
+  closureOn,
+  dateOf,
+  isCancelled,
+  minutesOf,
+  timeOffOnDay,
+  workingIntervals,
+} from './calendarModel'
 
 /**
  * Pure helpers of the "new appointment" dialog (DEC-037). They only warn early: the API checks
@@ -27,6 +34,8 @@ export interface SlotCheck {
   clash: { start: number; end: number } | null
   /** Outside the staff member's working hours or during time off: needs a confirmation. */
   outsideHours: boolean
+  /** The whole business is closed that day (DEC-054): also needs a confirmation. */
+  closed: boolean
 }
 
 /**
@@ -43,7 +52,7 @@ export function checkSlot({
   ignoreId,
 }: SlotInput): SlotCheck {
   if (!calendar || calendar.from > date || calendar.to < date) {
-    return { clash: null, outsideHours: false }
+    return { clash: null, outsideHours: false, closed: false }
   }
   const start = minutesOf(time)
   const blockedUntil = start + durationMinutes + bufferMinutes
@@ -73,6 +82,7 @@ export function checkSlot({
       ? { start: minutesOf(clashing.start), end: minutesOf(clashing.blockedUntil) }
       : null,
     outsideHours: !inside || away,
+    closed: closureOn(calendar.closures, date) !== undefined,
   }
 }
 
