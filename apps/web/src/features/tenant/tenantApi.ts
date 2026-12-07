@@ -1,10 +1,17 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { apiClient } from '@/services/apiClient'
-import type { PublicAvailability, PublicDays, PublicService, PublicTenant } from '@/types/api'
+import type {
+  PublicAvailability,
+  PublicClosures,
+  PublicDays,
+  PublicService,
+  PublicTenant,
+} from '@/types/api'
 
 export const tenantKeys = {
   tenant: (slug: string) => ['tenant', slug] as const,
   services: (slug: string) => ['tenant', slug, 'services'] as const,
+  closures: (slug: string) => ['tenant', slug, 'closures'] as const,
   days: (slug: string, serviceId: string, staffId: string | null, from: string, to: string) =>
     ['tenant', slug, 'days', serviceId, staffId, from, to] as const,
   slots: (slug: string, serviceId: string, staffId: string | null, date: string) =>
@@ -28,6 +35,14 @@ export function useServices(slug: string) {
   return useQuery({
     queryKey: tenantKeys.services(slug),
     queryFn: async () => (await apiClient.get<PublicService[]>(`${base(slug)}/services`)).data,
+  })
+}
+
+/** Today and the upcoming closures of the business (DEC-054), for the notice on its pages. */
+export function useClosures(slug: string) {
+  return useQuery({
+    queryKey: tenantKeys.closures(slug),
+    queryFn: async () => (await apiClient.get<PublicClosures>(`${base(slug)}/closures`)).data,
   })
 }
 

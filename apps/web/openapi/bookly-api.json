@@ -366,6 +366,121 @@
         }
       }
     },
+    "/api/admin/closures": {
+      "get": {
+        "tags": [
+          "AdminClosures"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClosureDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AdminClosures"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClosureRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClosureRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClosureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedClosureDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/closures/{id}": {
+      "delete": {
+        "tags": [
+          "AdminClosures"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": { }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/customers": {
       "get": {
         "tags": [
@@ -2934,6 +3049,45 @@
         }
       }
     },
+    "/api/public/tenants/{slug}/closures": {
+      "get": {
+        "tags": [
+          "PublicTenants"
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicClosuresDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/public/tenants/{slug}/availability": {
       "get": {
         "tags": [
@@ -3339,6 +3493,34 @@
           }
         }
       },
+      "CalendarClosureDto": {
+        "required": [
+          "startDate",
+          "endDate",
+          "kind",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "CalendarCustomerDto": {
         "required": [
           "firstName",
@@ -3388,7 +3570,8 @@
           "staff",
           "workingHours",
           "timeOff",
-          "appointments"
+          "appointments",
+          "closures"
         ],
         "type": "object",
         "properties": {
@@ -3425,6 +3608,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AdminAppointmentDto"
+            }
+          },
+          "closures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalendarClosureDto"
             }
           }
         }
@@ -3521,6 +3710,39 @@
         "type": "object",
         "properties": {
           "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ClosureDto": {
+        "required": [
+          "id",
+          "startDate",
+          "endDate",
+          "kind",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "label": {
             "type": [
               "null",
               "string"
@@ -3642,6 +3864,50 @@
           },
           "allowOutsideHours": {
             "type": "boolean"
+          }
+        }
+      },
+      "CreateClosureRequest": {
+        "required": [
+          "startDate",
+          "endDate",
+          "kind",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "CreatedClosureDto": {
+        "required": [
+          "closure",
+          "conflictingAppointments"
+        ],
+        "type": "object",
+        "properties": {
+          "closure": {
+            "$ref": "#/components/schemas/ClosureDto"
+          },
+          "conflictingAppointments": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4767,6 +5033,53 @@
           }
         }
       },
+      "PublicClosureDto": {
+        "required": [
+          "startDate",
+          "endDate",
+          "kind",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PublicClosuresDto": {
+        "required": [
+          "today",
+          "closures"
+        ],
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "closures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicClosureDto"
+            }
+          }
+        }
+      },
       "PublicDayDto": {
         "required": [
           "date",
@@ -5578,6 +5891,9 @@
   "tags": [
     {
       "name": "AdminAppointments"
+    },
+    {
+      "name": "AdminClosures"
     },
     {
       "name": "AdminCustomers"

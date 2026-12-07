@@ -44,6 +44,7 @@ const day: Calendar = {
   to: '2099-03-02',
   staff: [{ id: ANNA, displayName: 'Barbiere 1', isActive: true, isMe: false }],
   workingHours: [{ staffId: ANNA, dayOfWeek: 1, start: '09:00:00', end: '13:00:00' }],
+  closures: [],
   timeOff: [],
   appointments: [booked],
 }

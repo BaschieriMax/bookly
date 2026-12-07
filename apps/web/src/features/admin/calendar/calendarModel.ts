@@ -1,5 +1,5 @@
 import { addDays, fromDateKey } from '@/lib/format'
-import type { AdminAppointment, CalendarHours, CalendarTimeOff } from '@/types/api'
+import type { AdminAppointment, CalendarClosure, CalendarHours, CalendarTimeOff } from '@/types/api'
 
 /**
  * Pure helpers of the admin calendar. Instants from the API carry the tenant offset, so their
@@ -150,3 +150,7 @@ export function nowMinutesIn(timeZone: string, now: Date = new Date()): number {
 
 export const isCancelled = (status: string) =>
   status === 'CancelledByCustomer' || status === 'CancelledByBusiness'
+
+/** The closure of the whole business on a date (DEC-054), if any. */
+export const closureOn = (closures: readonly CalendarClosure[], date: string) =>
+  closures.find((c) => c.startDate <= date && date <= c.endDate)

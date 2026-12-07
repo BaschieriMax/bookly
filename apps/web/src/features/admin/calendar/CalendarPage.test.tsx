@@ -48,6 +48,7 @@ function calendar(from: string, to: string, appointments: AdminAppointment[]): C
     to,
     staff: [{ id: ANNA, displayName: 'Anna', isActive: true, isMe: false }],
     workingHours: [{ staffId: ANNA, dayOfWeek: 1, start: '09:00:00', end: '13:00:00' }],
+    closures: [],
     timeOff: [],
     appointments,
   }

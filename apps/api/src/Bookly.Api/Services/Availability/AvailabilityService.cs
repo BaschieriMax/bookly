@@ -72,6 +72,9 @@ public sealed class AvailabilityService(AppDbContext db, TimeProvider timeProvid
             .Select(a => new { a.StaffMemberId, a.StartUtc, a.BlockedUntilUtc })
             .ToListAsync(cancellationToken);
 
+        // Closed days (DEC-054) offer nothing, whatever the staff's hours.
+        var closures = await Closures.LoadAsync(db, from, to, cancellationToken);
+
         var busyByStaff = timeOff.Select(t => (t.StaffMemberId, Range: new TimeRange(t.StartUtc, t.EndUtc)))
             .Concat(appointments.Select(a => (a.StaffMemberId, Range: new TimeRange(a.StartUtc, a.BlockedUntilUtc))))
             .ToLookup(x => x.StaffMemberId, x => x.Range);
@@ -79,6 +82,12 @@ public sealed class AvailabilityService(AppDbContext db, TimeProvider timeProvid
         var result = new SortedDictionary<DateOnly, IReadOnlyList<AvailableSlot>>();
         for (var date = from; date <= to; date = date.AddDays(1))
         {
+            if (closures.IsClosed(date))
+            {
+                result[date] = [];
+                continue;
+            }
+
             var day = date;
             var staffDays = staffIds
                 .Select(id => new StaffDay(
