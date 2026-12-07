@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Bookly.Api.DTOs.Admin;
 
 namespace Bookly.Api.DTOs.Platform;
 
@@ -43,13 +44,18 @@ public sealed record PlatformSuspensionNoticesDto(
 /// <summary>Future confirmed appointments of a tenant: only the number (data minimisation).</summary>
 public sealed record FutureAppointmentsDto(int Count);
 
+/// <param name="OpeningHours">
+/// Optional weekly opening hours of the new business (miglioramento 35): the first staff member
+/// starts with them (DEC-051). Empty or missing = closed every day, to set later in Impostazioni.
+/// </param>
 public sealed record CreateTenantRequest(
     [Required, MaxLength(120)] string Name,
     [Required, MaxLength(40)] string Slug,
     [Required, MaxLength(64)] string TimeZone,
     [Required, EmailAddress, MaxLength(256)] string OwnerEmail,
     [Required, MaxLength(100)] string OwnerFirstName,
-    [Required, MaxLength(100)] string OwnerLastName);
+    [Required, MaxLength(100)] string OwnerLastName,
+    [MaxLength(70)] IReadOnlyList<WorkingIntervalDto>? OpeningHours = null);
 
 /// <param name="CancelFutureAppointments">
 /// Only with Suspended: also cancel the future confirmed appointments and email their customers

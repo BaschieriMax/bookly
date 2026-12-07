@@ -32,6 +32,7 @@ export const adminKeys = {
   timeOff: (tenantId: string | null, staffId: string) =>
     ['admin', tenantId, 'staff', staffId, 'time-off'] as const,
   settings: (tenantId: string | null) => ['admin', tenantId, 'settings'] as const,
+  openingHours: (tenantId: string | null) => ['admin', tenantId, 'opening-hours'] as const,
   brand: (tenantId: string | null) => ['admin', tenantId, 'brand'] as const,
 }
 
@@ -128,6 +129,48 @@ export function useSaveWorkingHours(staffId: string) {
         })
       ).data,
     onSuccess: (data) => queryClient.setQueryData(adminKeys.hours(tenantId, staffId), data),
+  })
+}
+
+/** Opening hours of the business (DEC-051): new staff start with them; everyone can read them. */
+export function useOpeningHours() {
+  const tenantId = useTenantId()
+  return useQuery({
+    queryKey: adminKeys.openingHours(tenantId),
+    queryFn: async () => (await apiClient.get<WorkingInterval[]>('/admin/opening-hours')).data,
+    enabled: tenantId !== null,
+  })
+}
+
+export interface SaveOpeningHoursInput {
+  intervals: WorkingInterval[]
+  /** Staff members whose weekly hours become a copy of the new opening hours (DEC-053). */
+  applyToStaffIds?: string[]
+}
+
+export function useSaveOpeningHours() {
+  const tenantId = useTenantId()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ intervals, applyToStaffIds = [] }: SaveOpeningHoursInput) =>
+      (
+        await apiClient.put<WorkingInterval[]>('/admin/opening-hours', {
+          intervals,
+          ...(applyToStaffIds.length > 0 && { applyToStaffIds }),
+        })
+      ).data,
+    onSuccess: async (data, { applyToStaffIds = [] }) => {
+      queryClient.setQueryData(adminKeys.openingHours(tenantId), data)
+      for (const staffId of applyToStaffIds) {
+        queryClient.setQueryData(adminKeys.hours(tenantId, staffId), data)
+      }
+      // The public page shows them; the calendar draws the staff hours.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['tenant'] }),
+        applyToStaffIds.length > 0 &&
+          queryClient.invalidateQueries({ queryKey: [...adminKeys.all(tenantId), 'calendar'] }),
+      ])
+    },
   })
 }
 

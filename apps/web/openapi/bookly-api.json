@@ -1022,6 +1022,88 @@
         }
       }
     },
+    "/api/admin/opening-hours": {
+      "get": {
+        "tags": [
+          "AdminOpeningHours"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkingIntervalDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "AdminOpeningHours"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveOpeningHoursRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveOpeningHoursRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveOpeningHoursRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkingIntervalDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/services": {
       "get": {
         "tags": [
@@ -4075,6 +4157,15 @@
           },
           "ownerLastName": {
             "type": "string"
+          },
+          "openingHours": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/WorkingIntervalDto"
+            }
           }
         }
       },
@@ -4983,6 +5074,28 @@
           }
         }
       },
+      "OpeningIntervalDto": {
+        "required": [
+          "dayOfWeek",
+          "start",
+          "end"
+        ],
+        "type": "object",
+        "properties": {
+          "dayOfWeek": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "start": {
+            "type": "string",
+            "format": "time"
+          },
+          "end": {
+            "type": "string",
+            "format": "time"
+          }
+        }
+      },
       "PlatformOwnerDto": {
         "required": [
           "userId",
@@ -5371,7 +5484,8 @@
           "timeZone",
           "cancellationWindowHours",
           "bookingHorizonDays",
-          "brand"
+          "brand",
+          "openingHours"
         ],
         "type": "object",
         "properties": {
@@ -5406,6 +5520,12 @@
           },
           "brand": {
             "$ref": "#/components/schemas/TenantBrandDto"
+          },
+          "openingHours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpeningIntervalDto"
+            }
           }
         }
       },
@@ -5498,6 +5618,30 @@
             "type": "integer",
             "format": "int32",
             "default": 0
+          }
+        }
+      },
+      "SaveOpeningHoursRequest": {
+        "required": [
+          "intervals"
+        ],
+        "type": "object",
+        "properties": {
+          "intervals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkingIntervalDto"
+            }
+          },
+          "applyToStaffIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },
@@ -6073,6 +6217,9 @@
     },
     {
       "name": "AdminCustomers"
+    },
+    {
+      "name": "AdminOpeningHours"
     },
     {
       "name": "AdminServices"

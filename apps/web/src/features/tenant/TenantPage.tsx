@@ -1,4 +1,4 @@
-import { CalendarCheck, ChevronRight, Clock, MapPin, Phone } from 'lucide-react'
+import { CalendarCheck, CalendarX, ChevronRight, MapPin, Phone } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { bookingPath, paths } from '@/app/paths'
@@ -8,6 +8,7 @@ import { formatDuration, formatPrice } from '@/lib/format'
 import { ClosureNotice } from './ClosureNotice'
 import { useServices } from './tenantApi'
 import { useCurrentTenant } from './tenantContext'
+import { OpeningHoursItem } from './OpeningHoursItem'
 import { TenantHeader } from './TenantHeader'
 import { telHref } from '@/lib/tel'
 
@@ -47,8 +48,9 @@ export default function TenantPage() {
               </a>
             </li>
           )}
+          <OpeningHoursItem hours={tenant.openingHours} timeZone={tenant.timeZone} />
           <li className="flex items-center gap-2.5 text-muted">
-            <Clock aria-hidden="true" className="size-[18px] text-primary-text" />
+            <CalendarX aria-hidden="true" className="size-[18px] shrink-0 text-primary-text" />
             {t('howStep3', { hours: tenant.cancellationWindowHours })}
           </li>
         </ul>

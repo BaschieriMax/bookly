@@ -26,7 +26,11 @@ public sealed record PublicTenantDto(
     string TimeZone,
     int CancellationWindowHours,
     int BookingHorizonDays,
-    TenantBrandDto Brand);
+    TenantBrandDto Brand,
+    IReadOnlyList<OpeningIntervalDto> OpeningHours);
+
+/// <summary>One opening interval of the business in its local time (DEC-051); 0 = Sunday, as .NET DayOfWeek.</summary>
+public sealed record OpeningIntervalDto(int DayOfWeek, TimeOnly Start, TimeOnly End);
 
 public sealed record PublicStaffDto(Guid Id, string DisplayName);
 

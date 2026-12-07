@@ -935,6 +935,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/opening-hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkingIntervalDto"][];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SaveOpeningHoursRequest"];
+                    "text/json": components["schemas"]["SaveOpeningHoursRequest"];
+                    "application/*+json": components["schemas"]["SaveOpeningHoursRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkingIntervalDto"][];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/services": {
         parameters: {
             query?: never;
@@ -3606,6 +3684,7 @@ export interface components {
             ownerEmail: string;
             ownerFirstName: string;
             ownerLastName: string;
+            openingHours?: null | components["schemas"]["WorkingIntervalDto"][];
         };
         CreateTimeOffRequest: {
             /** Format: date */
@@ -3854,6 +3933,14 @@ export interface components {
             phone: string;
             email: null | string;
         };
+        OpeningIntervalDto: {
+            /** Format: int32 */
+            dayOfWeek: number;
+            /** Format: time */
+            start: string;
+            /** Format: time */
+            end: string;
+        };
         PlatformOwnerDto: {
             /** Format: uuid */
             userId: string;
@@ -3970,6 +4057,7 @@ export interface components {
             /** Format: int32 */
             bookingHorizonDays: number;
             brand: components["schemas"]["TenantBrandDto"];
+            openingHours: components["schemas"]["OpeningIntervalDto"][];
         };
         RegisterRequest: {
             email: string;
@@ -4000,6 +4088,10 @@ export interface components {
              * @default 0
              */
             addressBookEntriesAnonymized: number;
+        };
+        SaveOpeningHoursRequest: {
+            intervals: components["schemas"]["WorkingIntervalDto"][];
+            applyToStaffIds?: null | string[];
         };
         SaveServiceRequest: {
             name: string;

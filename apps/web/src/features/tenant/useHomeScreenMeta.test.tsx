@@ -12,6 +12,7 @@ const tenant = (hasHomeIcon: boolean): PublicTenant => ({
   cancellationWindowHours: 24,
   bookingHorizonDays: 60,
   brand: { primaryColor: null, ground: 'Light', headingFont: 'Sans', hasLogo: true, hasHomeIcon },
+  openingHours: [],
 })
 
 const icon = () => document.head.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href')

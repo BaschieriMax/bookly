@@ -1672,6 +1672,142 @@ Approved (Massimo, 1/12/2026)
 
 ```text
 Decision:
+DEC-051 — Orario di apertura dell'attività, copiato sui nuovi operatori
+
+Context:
+Un operatore nuovo nasceva senza orari: chiuso tutti i giorni finché il titolare non andava in
+«Orari e assenze» a scriverli da zero. Massimo ha chiesto che parta con l'orario dell'attività,
+per semplificare il lavoro ai clienti di Turnora. Gli orari però esistevano solo per operatore.
+Massimo ha scelto un orario di apertura in Impostazioni, con «Usa l'orario di apertura» per gli
+operatori già presenti, «Copia su…» nell'editor degli orari (miglioramento 20) e gli orari
+sulla pagina pubblica; per le attività esistenti l'orario del primo operatore. Ha approvato il
+prototipo «Turnora – Orario di apertura» (1/12/2026).
+
+Decision:
+- Tabella OpeningHours (TenantId, DayOfWeek, StartLocal, EndLocal; ITenantOwned), stesse regole
+  di WorkingHours (WeeklyIntervals.Normalize: niente fasce vuote o sovrapposte).
+- GET /api/admin/opening-hours per tutti i membri (lo staff lo usa per i propri orari),
+  PUT solo per i titolari. Settimana intera, come gli orari degli operatori.
+- È un modello: CatalogService.CreateStaffAsync copia le fasce sul nuovo operatore nello
+  stesso SaveChanges. Cambiarlo non tocca gli operatori che ci sono già. Disponibilità e
+  prenotazioni restano calcolate sugli orari dei singoli operatori.
+- Migrazione AddOpeningHours: per ogni attività copia gli orari del primo operatore che ne ha
+  (attivi prima, poi SortOrder). Attività senza operatori o senza orari: vuoto.
+- Impostazioni: pannello «Orario di apertura» con lo stesso editor di «Orari e assenze»
+  (WeeklyHoursFields), salvato dalla stessa barra delle altre impostazioni con due richieste
+  separate, solo per ciò che è cambiato.
+- Staff: «Nuovo operatore» mostra «Parte con l'orario di apertura» con il riepilogo
+  («Lun – Sab 09:00–13:00 · 14:30–19:00»), o l'avviso arancione se l'orario manca.
+- Orari e assenze: «Usa l'orario di apertura» carica l'orario nell'editor senza salvarlo
+  (la barra lo dice: «Caricato l'orario di apertura: salva per darlo a …»); con gli orari già
+  uguali compare «Uguale all'orario di apertura».
+- Editor degli orari: «Aggiungi» e «Copia» nella riga del giorno. «Copia» apre un Radix Popover
+  con i giorni da sostituire (tutti tranne la domenica già spuntati, «Tutti gli altri giorni»
+  a tre stati). Su telefono è lo stesso popover, non un pannello dal basso: sta in 320 px e
+  scorre se lo schermo è basso.
+- Pagina pubblica: PublicTenantDto.OpeningHours e la riga «Aperto oggi · …» / «Chiuso oggi ·
+  riapre … alle …» (giorno nel fuso dell'attività) che apre la settimana. Stato in grassetto
+  con il colore del testo, non verde o rosso, perché i token success/danger non seguono il tema
+  scuro dell'attività.
+
+Alternatives:
+Copiare gli orari dal primo operatore senza un concetto nuovo (fragile: può essere un
+part-time); una tendina «Copia gli orari da…» nel form del nuovo operatore; applicare ogni
+modifica dell'orario di apertura a tutti gli operatori (cancellerebbe gli orari personalizzati).
+
+Consequences:
+La pagina pubblica mostra l'orario abituale: ferie e assenze non compaiono lì (le
+prenotazioni restano corrette). Dal miglioramento 35 il super-admin può già impostare l'orario
+di apertura nel dialog «Nuova attività» della Piattaforma (stesso editor, facoltativo:
+`CreateTenantRequest.OpeningHours`, salvato nello stesso SaveChanges dell'attività e validato
+con WeeklyIntervals prima di creare qualcosa); lasciato vuoto, l'attività parte chiusa finché
+il titolare non lo imposta.
+
+Status:
+Approved (Massimo, 1/12/2026)
+```
+
+```text
+Decision:
+DEC-052 — Orario di apertura nei dati strutturati per Google (SEO locale)
+
+Context:
+Miglioramento 33. Con l'orario di apertura (DEC-051) Google può mostrare l'attività con gli
+orari nei risultati locali, se la pagina pubblica li dichiara con schema.org.
+
+Decision:
+- TenantPageMeta, che già scrive title, canonical e Open Graph per /b/{slug}, aggiunge un
+  blocco <script type="application/ld+json"> con un LocalBusiness: @id e url (la pagina
+  canonica), name, telephone, address (PostalAddress con l'indirizzo intero in streetAddress,
+  perché è un solo campo libero), image (il logo, se c'è) e openingHoursSpecification.
+- Un OpeningHoursSpecification per ogni fascia distinta, con tutti i giorni che la hanno:
+  «Lun–Sab 09:00–13:00 e 14:30–19:00» diventano due voci di sei giorni. I giorni chiusi non
+  compaiono. Orari HH:mm nell'ora locale dell'attività, come chiede schema.org.
+- Proprietà senza valore (telefono, indirizzo, logo, orari) si omettono.
+- JSON scritto con System.Text.Json e JavaScriptEncoder.Create(UnicodeRanges.All): < > & e
+  le virgolette diventano \uXXXX (un nome non può chiudere lo script), le lettere accentate
+  restano leggibili. Il blocco è un data block: la CSP (script-src 'self') non lo riguarda.
+- Solo lato server: Google legge l'HTML servito; la navigazione interna della SPA non lo
+  ricrea. Attività sospese o inesistenti (404) non hanno il blocco.
+
+Alternatives:
+Un tipo più preciso (HairSalon, BeautySalon…) richiede la categoria dell'attività, che oggi
+non c'è; JSON-LD scritto dal frontend (Google lo legge solo dopo il rendering, meno
+affidabile); microdata nel markup della pagina.
+
+Consequences:
+Nessun cambiamento all'API né al frontend. Chiusure per ferie e festivi (miglioramento 20)
+potranno aggiungersi come specialOpeningHoursSpecification. L'indirizzo in un solo campo
+limita la qualità dei dati per Google (via, CAP e città separati sarebbero meglio).
+
+Status:
+Approved (Massimo, 7/12/2026: miglioramento 33)
+```
+
+```text
+Decision:
+DEC-053 — Orario di apertura applicato agli operatori spuntati
+
+Context:
+Con DEC-051 cambiare l'orario di apertura non toccava gli operatori già presenti: per ognuno il
+titolare doveva aprire «Orari e assenze», premere «Usa l'orario di apertura» e salvare.
+Massimo ha chiesto (miglioramento 34) che, quando cambia l'orario di apertura, si possa
+applicarlo anche agli operatori che spunta. Ha scelto di procedere senza prototipo (7/12/2026).
+
+Decision:
+- PUT /api/admin/opening-hours accetta SaveOpeningHoursRequest: Intervals più
+  ApplyToStaffIds facoltativo (al massimo 200). Gli orari settimanali degli operatori indicati
+  vengono sostituiti con una copia della nuova settimana nella stessa transazione
+  dell'orario di apertura: o si salva tutto o niente. Assenze e appuntamenti non cambiano.
+- Un id che non è un operatore dell'attività (filtro del tenant) risponde 404
+  booking.staff_not_found e non salva niente. Id ripetuti contano una volta sola.
+- Impostazioni: sotto l'editor, solo mentre l'orario di apertura ha modifiche non salvate,
+  il riquadro «Applica anche agli operatori» (fieldset con spiegazione, «Tutti gli operatori»
+  a tre stati se gli operatori sono più di uno, operatori non attivi con «Non attivo»).
+  Nessuno spuntato di default: gli orari diversi possono essere voluti (un part-time).
+- Con qualcuno spuntato la barra dice «L'orario andrà anche a N operatori» e il pulsante
+  diventa «Salva e applica»; il toast «Orario applicato a N operatori». Annullare le
+  modifiche toglie anche le spunte.
+- Frontend: useSaveOpeningHours scrive in cache gli orari degli operatori spuntati e
+  invalida il calendario. La lista degli operatori non blocca la pagina: se non arriva, il
+  riquadro non compare.
+
+Alternatives:
+Spuntare in automatico gli operatori con gli orari uguali al vecchio orario di apertura
+(servirebbe un dato in più dall'API, possibile miglioramento); applicare sempre a tutti
+(cancellerebbe gli orari personalizzati); un dialog di conferma dopo il salvataggio (un passo
+in più, la scelta è già visibile nella barra).
+
+Consequences:
+La sostituzione non si può annullare dall'app: chi spunta un operatore per errore deve
+riscriverne gli orari in «Orari e assenze».
+
+Status:
+Approved (Massimo, 7/12/2026)
+```
+
+```text
+Decision:
 DEC-054 — Chiusure dell'attività per ferie e festivi
 
 Context:

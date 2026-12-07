@@ -40,16 +40,11 @@ public sealed class ScheduleService(AppDbContext db, AdminContext admin, TimePro
             return access;
         }
 
-        var ordered = request.Intervals.OrderBy(i => i.DayOfWeek).ThenBy(i => i.Start).ToList();
-        for (var i = 0; i < ordered.Count; i++)
+        var ordered = WeeklyIntervals.Normalize(request.Intervals);
+        if (ordered is null)
         {
-            var current = ordered[i];
-            var overlapsPrevious = i > 0 && ordered[i - 1].DayOfWeek == current.DayOfWeek && ordered[i - 1].End > current.Start;
-            if (current.End <= current.Start || overlapsPrevious)
-            {
-                return ServiceResult<IReadOnlyList<WorkingIntervalDto>>.Fail(
-                    StatusCodes.Status400BadRequest, ErrorCodes.OverlappingHours, "Intervals must end after they start and must not overlap.");
-            }
+            return ServiceResult<IReadOnlyList<WorkingIntervalDto>>.Fail(
+                StatusCodes.Status400BadRequest, ErrorCodes.OverlappingHours, "Intervals must end after they start and must not overlap.");
         }
 
         // Delete + insert atomically. With a retrying execution strategy the transaction must run inside it.

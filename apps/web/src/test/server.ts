@@ -128,6 +128,13 @@ export const demoTenant: PublicTenant = {
     hasLogo: false,
     hasHomeIcon: false,
   },
+  // Monday–Friday 09:00–13:00 and 14:30–19:00, Saturday morning (DEC-051).
+  openingHours: [1, 2, 3, 4, 5]
+    .flatMap((dayOfWeek) => [
+      { dayOfWeek, start: '09:00:00', end: '13:00:00' },
+      { dayOfWeek, start: '14:30:00', end: '19:00:00' },
+    ])
+    .concat([{ dayOfWeek: 6, start: '09:00:00', end: '13:00:00' }]),
 }
 
 export const demoServices: PublicService[] = [
@@ -195,6 +202,12 @@ export const adminStaff: AdminStaff[] = [
   },
 ]
 
+/** Opening hours of the business (DEC-051): Monday–Saturday 09:00–13:00 and 14:30–19:00. */
+export const adminOpeningHours: WorkingInterval[] = [1, 2, 3, 4, 5, 6].flatMap((dayOfWeek) => [
+  { dayOfWeek, start: '09:00:00', end: '13:00:00' },
+  { dayOfWeek, start: '14:30:00', end: '19:00:00' },
+])
+
 export const adminHours: WorkingInterval[] = [
   { dayOfWeek: 1, start: '09:00:00', end: '13:00:00' },
   { dayOfWeek: 1, start: '15:00:00', end: '19:00:00' },
@@ -230,6 +243,7 @@ export const handlers = [
   http.get('/api/admin/services', () => HttpResponse.json(adminServices)),
   http.get('/api/admin/staff', () => HttpResponse.json(adminStaff)),
   http.get('/api/admin/staff/:id/working-hours', () => HttpResponse.json(adminHours)),
+  http.get('/api/admin/opening-hours', () => HttpResponse.json(adminOpeningHours)),
   http.get('/api/admin/staff/:id/time-off', () => HttpResponse.json(adminTimeOff)),
   http.get('/api/admin/closures', () => HttpResponse.json([])),
   // Day statuses of the date pickers (DEC-056): by default nothing is marked.

@@ -95,8 +95,8 @@ Competenze tecniche basse per clienti e titolari: la UX deve essere semplice e g
 | `/admin/servizi` | CRUD servizi | Owner |
 | `/admin/staff` | CRUD operatori e servizi offerti | Owner |
 | `/admin/orari` | Orari settimanali e assenze | Owner (lo Staff vede i propri) |
-| `/admin/impostazioni` | Dati dell'attività, finestra di disdetta, intervallo degli slot, avvisi via email | Owner |
-| `/platform/tenant` | Elenco, creazione e sospensione tenant (annullamento degli appuntamenti futuri e stato degli avvisi), inviti | SuperAdmin |
+| `/admin/impostazioni` | Dati dell'attività, orario di apertura (DEC-051) da applicare anche agli operatori spuntati (DEC-053), finestra di disdetta, intervallo degli slot, avvisi via email | Owner |
+| `/platform/tenant` | Elenco, creazione (con orario di apertura facoltativo) e sospensione tenant (annullamento degli appuntamenti futuri e stato degli avvisi), inviti | SuperAdmin |
 | `/privacy`, `/termini` | Documenti legali | Pubblica |
 
 Nota: le URL visibili sono in italiano. Codice, route name e chiavi i18n sono in inglese.
@@ -181,6 +181,7 @@ StaffMember(Id, TenantId, DisplayName, UserId?, IsActive)
 Service(Id, TenantId, Name, DurationMinutes, BufferMinutes, PriceCents?, IsActive)
 StaffService(StaffMemberId, ServiceId)                           PK composta
 WorkingHours(Id, TenantId, StaffMemberId, DayOfWeek, StartLocal time, EndLocal time)
+OpeningHours(Id, TenantId, DayOfWeek, StartLocal time, EndLocal time)   -- orario di apertura, modello per i nuovi operatori (DEC-051)
 TimeOff(Id, TenantId, StaffMemberId, StartUtc, EndUtc, Reason?)
 
 Appointment(Id, TenantId, StaffMemberId, ServiceId, CustomerId,
@@ -273,7 +274,7 @@ Prefisso `/api`. JSON. Errori in formato `ProblemDetails` con `code`. Le richies
 | GET/PUT | `/admin/staff/{id}/working-hours` | Owner, Staff (se stesso) | Sostituzione completa della settimana |
 | GET/POST/DELETE | `/admin/staff/{id}/time-off[/{id}]` | Owner, Staff (se stesso) | |
 | GET/PUT | `/admin/settings` | Owner | |
-| GET/POST | `/platform/tenants` | SuperAdmin | |
+| GET/POST | `/platform/tenants` | SuperAdmin | POST con `openingHours` facoltativo (DEC-051) |
 | POST | `/platform/tenants/{id}/suspend` · `/activate` · `/invite-owner` | SuperAdmin | |
 | GET | `/platform/tenants/{id}/future-appointments` | SuperAdmin | Solo il numero di appuntamenti futuri confermati (DEC-039) |
 | PUT | `/platform/tenants/{id}/status` | SuperAdmin | `cancelFutureAppointments` con `Suspended`: annulla i futuri e mette in coda gli avvisi (DEC-039) |
@@ -508,7 +509,7 @@ Ogni step chiude con: build verde, lint e typecheck, test, commit e PR.
 | R4 | Doppia prenotazione in concorrenza | Bassa | Alto | Exclusion constraint + test concorrente |
 | R5 | Free tier modificati o ridotti dai provider | Media | Medio | Container standard e Postgres standard: migrazione a costo basso. Verifica in Fase 4 |
 | R6 | Email nello spam | Media | Medio | Dominio di invio con SPF, DKIM e DMARC (richiede un dominio, Q2) |
-| R7 | SEO limitata delle pagine attività con una SPA | Media | Medio | Il server inietta title, meta e Open Graph per `/b/{slug}` nell'`index.html` (Q4) |
+| R7 | SEO limitata delle pagine attività con una SPA | Media | Medio | Il server inietta title, meta e Open Graph per `/b/{slug}` nell'`index.html` (Q4), più i dati strutturati LocalBusiness con l'orario di apertura (DEC-052) |
 | R8 | Limite di 100 email al giorno di Resend | Bassa (MVP) | Medio | Monitorare l'uso; Resend Pro quando serve |
 | R9 | Complessità di Docker e CI per un livello junior in DevOps | Media | Basso | Ogni step DevOps spiegato e documentato nel README |
 

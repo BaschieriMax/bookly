@@ -92,6 +92,47 @@ public sealed class HardeningTests(PostgresFixture database) : IDisposable
     }
 
     [Fact]
+    public async Task Tenant_pages_carry_the_local_business_data_with_the_opening_hours()
+    {
+        await using var db = database.CreateDbContext();
+        var tenant = await TestData.AddTenantAsync(db);
+        var other = await TestData.AddTenantAsync(db);
+        await db.Tenants.Where(t => t.Id == tenant.Id).ExecuteUpdateAsync(t => t
+            .SetProperty(x => x.Name, "Barberia Più")
+            .SetProperty(x => x.Phone, "+39 059 123456")
+            .SetProperty(x => x.Address, "Via Emilia 1, Modena"));
+        foreach (var day in new[] { DayOfWeek.Monday, DayOfWeek.Tuesday })
+        {
+            db.OpeningHours.Add(new OpeningHours { TenantId = tenant.Id, DayOfWeek = day, StartLocal = new TimeOnly(9, 0), EndLocal = new TimeOnly(13, 0) });
+        }
+
+        // Another business's hours must not leak into this page.
+        db.OpeningHours.Add(new OpeningHours { TenantId = other.Id, DayOfWeek = DayOfWeek.Sunday, StartLocal = new TimeOnly(8, 0), EndLocal = new TimeOnly(9, 0) });
+        await db.SaveChangesAsync();
+        using var client = ClientWithShell();
+
+        using var response = await client.GetAsync($"/b/{tenant.Slug}");
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        const string Open = "<script type=\"application/ld+json\">";
+        var start = html.IndexOf(Open, StringComparison.Ordinal);
+        Assert.True(start >= 0, "JSON-LD block missing");
+        start += Open.Length;
+        var json = html[start..html.IndexOf("</script>", start, StringComparison.Ordinal)];
+        using var doc = System.Text.Json.JsonDocument.Parse(json);
+        var root = doc.RootElement;
+        Assert.Equal("LocalBusiness", root.GetProperty("@type").GetString());
+        Assert.Equal("Barberia Più", root.GetProperty("name").GetString());
+        Assert.Equal($"https://app.bookly.test/b/{tenant.Slug}", root.GetProperty("url").GetString());
+        Assert.Equal("+39 059 123456", root.GetProperty("telephone").GetString());
+        var spec = Assert.Single(root.GetProperty("openingHoursSpecification").EnumerateArray());
+        Assert.Equal(["Monday", "Tuesday"], spec.GetProperty("dayOfWeek").EnumerateArray().Select(d => d.GetString()));
+        Assert.Equal("09:00", spec.GetProperty("opens").GetString());
+        Assert.Equal("13:00", spec.GetProperty("closes").GetString());
+    }
+
+    [Fact]
     public async Task The_landing_page_gets_its_own_title_and_open_graph_tags()
     {
         using var client = ClientWithShell();
@@ -141,6 +182,7 @@ public sealed class HardeningTests(PostgresFixture database) : IDisposable
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
             Assert.Contains("<meta name=\"robots\" content=\"noindex\" />", html, StringComparison.Ordinal);
             Assert.Contains("<div id=\"root\"></div>", html, StringComparison.Ordinal);
+            Assert.DoesNotContain("application/ld+json", html, StringComparison.Ordinal);
         }
     }
 

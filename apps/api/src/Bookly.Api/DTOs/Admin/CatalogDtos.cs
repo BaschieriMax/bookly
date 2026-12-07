@@ -47,6 +47,14 @@ public sealed record WorkingIntervalDto(
 
 public sealed record SaveWorkingHoursRequest([Required, MaxLength(70)] IReadOnlyList<WorkingIntervalDto> Intervals);
 
+/// <summary>
+/// The business opening hours (DEC-051) and, optionally, the staff members whose weekly hours
+/// become a copy of them in the same save (DEC-053). Their time off and appointments are untouched.
+/// </summary>
+public sealed record SaveOpeningHoursRequest(
+    [Required, MaxLength(70)] IReadOnlyList<WorkingIntervalDto> Intervals,
+    [MaxLength(200)] IReadOnlyList<Guid>? ApplyToStaffIds = null);
+
 /// <summary>Time off with instants expressed in the tenant's offset (e.g. 2027-03-02T09:00:00+01:00).</summary>
 public sealed record TimeOffDto(Guid Id, DateTimeOffset Start, DateTimeOffset End, string? Reason);
 

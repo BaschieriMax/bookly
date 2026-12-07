@@ -77,7 +77,7 @@
   },
   "staff": {
     "title": "Staff",
-    "lead": "Chi eroga i servizi. Gli orari e le assenze si gestiscono in «Orari e assenze».",
+    "lead": "Chi eroga i servizi. I nuovi operatori partono con l'orario di apertura; orari e assenze si cambiano in «Orari e assenze».",
     "new": "Nuovo operatore",
     "editTitle": "Modifica operatore",
     "empty": "Nessun operatore. Aggiungine uno per ricevere prenotazioni.",
@@ -95,7 +95,14 @@
       "services": "Servizi che offre",
       "noServices": "Crea prima i servizi nella pagina Servizi.",
       "sortOrderHint": "1 = primo. Nella pagina di prenotazione gli operatori compaiono in quest'ordine."
-    }
+    },
+    "hoursTitle": "Parte con l'orario di apertura",
+    "hoursHint": "Puoi cambiarli quando vuoi in",
+    "hoursLink": "Orari e assenze",
+    "noHoursTitle": "Manca l'orario di apertura",
+    "noHoursText": "L'operatore partirà chiuso tutti i giorni: non riceve prenotazioni finché non gli dai degli orari.",
+    "setOpeningHours": "Imposta l'orario di apertura",
+    "createdWithHours": "Operatore aggiunto: parte con l'orario di apertura."
   },
   "closures": {
     "title": "Chiusure dell'attività",
@@ -126,8 +133,20 @@
     "staffLabel": "Operatore",
     "noStaff": "Nessun operatore da gestire.",
     "weekTitle": "Orari settimanali",
+    "useOpening": "Usa l'orario di apertura",
+    "sameAsOpening": "Uguale all'orario di apertura",
+    "openingLoaded": "Caricato l'orario di apertura: salva per darlo a {{name}}",
     "closed": "Chiuso",
     "addInterval": "Aggiungi fascia",
+    "addShort": "Aggiungi",
+    "copy": "Copia",
+    "copyTitle": "Copia gli orari di {{day}}",
+    "copyTargets": "Giorni su cui copiare",
+    "copyAll": "Tutti gli altri giorni",
+    "copyReplaces": "Le fasce dei giorni scelti vengono sostituite.",
+    "copySubmit_one": "Copia su {{count}} giorno",
+    "copySubmit_other": "Copia su {{count}} giorni",
+    "closedShort": "chiuso",
     "removeInterval": "Rimuovi fascia {{day}} {{start}}–{{end}}",
     "from": "Dalle",
     "to": "Alle",
@@ -163,13 +182,35 @@
     },
     "inactive": "Non attivo",
     "dayCount_one": "{{count}} giorno",
-    "dayCount_other": "{{count}} giorni"
+    "dayCount_other": "{{count}} giorni",
+    "daysShort": {
+      "0": "Dom",
+      "1": "Lun",
+      "2": "Mar",
+      "3": "Mer",
+      "4": "Gio",
+      "5": "Ven",
+      "6": "Sab"
+    }
   },
   "settings": {
     "title": "Impostazioni",
-    "lead": "Dati dell'attività, regole di prenotazione e avvisi via email.",
+    "lead": "Dati dell'attività, orario di apertura, regole di prenotazione e avvisi via email.",
     "publicLink": "Pagina pubblica",
     "business": "Attività",
+    "openingHours": "Orario di apertura",
+    "openingHoursHint": "I nuovi operatori partono con questo orario e i clienti lo vedono sulla tua pagina. Quando lo cambi puoi darlo anche agli operatori che hai già: li spunti qui sotto prima di salvare.",
+    "applyTo": {
+      "legend": "Applica anche agli operatori",
+      "hint": "Chi spunti avrà da ora questo orario al posto del suo. Assenze e appuntamenti restano come sono.",
+      "all": "Tutti gli operatori",
+      "inactive": "Non attivo",
+      "save": "Salva e applica",
+      "pending_one": "L'orario andrà anche a {{count}} operatore",
+      "pending_other": "L'orario andrà anche a {{count}} operatori",
+      "saved_one": "Modifiche salvate. Orario applicato a {{count}} operatore.",
+      "saved_other": "Modifiche salvate. Orario applicato a {{count}} operatori."
+    },
     "rules": "Regole di prenotazione",
     "fields": {
       "name": "Nome dell'attività",

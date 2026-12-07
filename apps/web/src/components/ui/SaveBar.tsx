@@ -7,6 +7,8 @@ interface SaveBarProps {
   saveLabel: string
   saving?: boolean
   saveDisabled?: boolean
+  /** Replaces «Modifiche non salvate» when the change needs a word of explanation. */
+  message?: string
   /** Inside a <form> leave it out: the button submits the form. */
   onSave?: () => void
   onDiscard: () => void
@@ -24,6 +26,7 @@ export function SaveBar({
   saveLabel,
   saving = false,
   saveDisabled = false,
+  message,
   onSave,
   onDiscard,
 }: SaveBarProps) {
@@ -34,7 +37,7 @@ export function SaveBar({
     <div className="fixed inset-x-0 bottom-0 z-20 flex animate-sheet-up flex-col gap-2.5 border-t border-border bg-surface px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-6px_16px_rgb(0_0_0/0.08)] sm:sticky sm:inset-x-auto sm:bottom-4 sm:flex-row sm:items-center sm:justify-between sm:rounded-card sm:border sm:py-3 sm:shadow-lg">
       <p role="status" className="flex items-center gap-2 text-sm font-semibold text-warning">
         <span aria-hidden="true" className="size-2 rounded-pill bg-warning" />
-        {t('unsavedChanges')}
+        {message ?? t('unsavedChanges')}
       </p>
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2 sm:flex">
         <Button variant="secondary" disabled={saving} onClick={onDiscard}>
