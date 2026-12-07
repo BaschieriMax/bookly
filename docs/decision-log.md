@@ -833,6 +833,8 @@ Decision:
   private.
 - Sentry facoltativo (Sentry__Dsn, VITE_SENTRY_DSN): nessun utente, cookie, header né query
   string (i token dei link email), niente tracing; l'SDK web è un chunk caricato solo con DSN.
+  Per provarlo in produzione `POST /api/jobs/monitoring-test` (segreto dei job, workflow
+  «Monitoring test» a mano) lancia un errore apposta; 409 se il DSN manca (aggiunto il 7/12/2026).
 - I log non contengono più oggetto e destinatario delle email (dati personali): solo il tipo.
 - Rate limit anche su eliminazione account (verifica password) ed export.
 - E2E Playwright in CI contro lo stack reale (build di produzione servita dall'API): prenotazione
