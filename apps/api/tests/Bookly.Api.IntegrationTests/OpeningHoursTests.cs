@@ -7,7 +7,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bookly.Api.IntegrationTests;
 
-/// <summary>DEC-051: opening hours of the business, copied into every new staff member and shown on the public page.</summary>
+/// <summary>
+/// DEC-051: opening hours of the business, copied into every new staff member and shown on the public page.
+/// DEC-052: when they change, the owner can apply them to the staff members they tick.
+/// </summary>
 [Collection(DatabaseCollection.Name)]
 public sealed class OpeningHoursTests(PostgresFixture database) : IDisposable
 {
@@ -154,6 +157,66 @@ public sealed class OpeningHoursTests(PostgresFixture database) : IDisposable
         var tenant = await client.GetFromJsonAsync<JsonElement>($"/api/public/tenants/{shop.Tenant.Slug}");
 
         Assert.Equal(["1 09:00:00-13:00:00", "1 14:30:00-19:00:00", "6 09:00:00-13:00:00"], Describe(tenant.GetProperty("openingHours")));
+    }
+
+    [Fact]
+    public async Task Owner_applies_the_new_opening_hours_only_to_the_ticked_staff()
+    {
+        var shop = await ArrangeShopAsync();
+        Guid marcoId;
+        await using (var db = database.CreateDbContext())
+        {
+            var marco = await TestData.AddStaffAsync(db, shop.Tenant.Id, "Marco");
+            await TestData.AddWorkingHoursAsync(db, shop.Tenant.Id, marco.Id, DayOfWeek.Wednesday, new TimeOnly(15, 0), new TimeOnly(20, 0));
+            marcoId = marco.Id;
+        }
+
+        using var session = await TestUsers.LoginAsync(_factory, shop.Owner);
+        using var saved = await session.SendAsync(HttpMethod.Put, Path, new
+        {
+            intervals = new[]
+            {
+                new { dayOfWeek = 1, start = "14:30", end = "19:00" },
+                new { dayOfWeek = 1, start = "09:00", end = "13:00" },
+                new { dayOfWeek = 6, start = "09:00", end = "13:00" },
+            },
+            applyToStaffIds = new[] { shop.Staff.Id, shop.Staff.Id },
+        });
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+
+        string[] week = ["1 09:00:00-13:00:00", "1 14:30:00-19:00:00", "6 09:00:00-13:00:00"];
+        Assert.Equal(week, Describe(await session.Client.GetFromJsonAsync<JsonElement>(Path)));
+        Assert.Equal(week, Describe(await session.Client.GetFromJsonAsync<JsonElement>($"/api/admin/staff/{shop.Staff.Id}/working-hours")));
+        Assert.Equal(["3 15:00:00-20:00:00"], Describe(await session.Client.GetFromJsonAsync<JsonElement>($"/api/admin/staff/{marcoId}/working-hours")));
+
+        // An empty week closes the ticked staff member too.
+        using var closed = await session.SendAsync(HttpMethod.Put, Path, new { intervals = Array.Empty<object>(), applyToStaffIds = new[] { marcoId } });
+        Assert.Equal(HttpStatusCode.OK, closed.StatusCode);
+        Assert.Equal(0, (await session.Client.GetFromJsonAsync<JsonElement>($"/api/admin/staff/{marcoId}/working-hours")).GetArrayLength());
+        Assert.Equal(week, Describe(await session.Client.GetFromJsonAsync<JsonElement>($"/api/admin/staff/{shop.Staff.Id}/working-hours")));
+    }
+
+    [Fact]
+    public async Task Staff_of_another_business_cannot_be_ticked_and_nothing_is_saved()
+    {
+        var shop = await ArrangeShopAsync();
+        var other = await ArrangeShopAsync();
+        using var session = await TestUsers.LoginAsync(_factory, shop.Owner);
+
+        using var rejected = await session.SendAsync(HttpMethod.Put, Path, new
+        {
+            intervals = new[] { new { dayOfWeek = 1, start = "09:00", end = "13:00" } },
+            applyToStaffIds = new[] { shop.Staff.Id, other.Staff.Id },
+        });
+        Assert.Equal(HttpStatusCode.NotFound, rejected.StatusCode);
+        Assert.Equal("booking.staff_not_found", (await JsonAsync(rejected)).GetProperty("code").GetString());
+
+        Assert.Equal(0, (await session.Client.GetFromJsonAsync<JsonElement>(Path)).GetArrayLength());
+        Assert.Equal(["2 10:00:00-12:00:00"], Describe(await session.Client.GetFromJsonAsync<JsonElement>($"/api/admin/staff/{shop.Staff.Id}/working-hours")));
+
+        await using var db = database.CreateDbContext();
+        var otherHours = await db.WorkingHours.IgnoreQueryFilters().CountAsync(w => w.StaffMemberId == other.Staff.Id);
+        Assert.Equal(1, otherHours);
     }
 
     public void Dispose() => _factory.Dispose();

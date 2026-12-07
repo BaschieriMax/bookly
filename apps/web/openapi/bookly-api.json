@@ -855,17 +855,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SaveWorkingHoursRequest"
+                "$ref": "#/components/schemas/SaveOpeningHoursRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/SaveWorkingHoursRequest"
+                "$ref": "#/components/schemas/SaveOpeningHoursRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/SaveWorkingHoursRequest"
+                "$ref": "#/components/schemas/SaveOpeningHoursRequest"
               }
             }
           },
@@ -887,6 +887,16 @@
           },
           "400": {
             "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/json": {
                 "schema": {
@@ -5113,6 +5123,30 @@
             "type": "integer",
             "format": "int32",
             "default": 0
+          }
+        }
+      },
+      "SaveOpeningHoursRequest": {
+        "required": [
+          "intervals"
+        ],
+        "type": "object",
+        "properties": {
+          "intervals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkingIntervalDto"
+            }
+          },
+          "applyToStaffIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },
