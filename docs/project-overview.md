@@ -509,7 +509,7 @@ Ogni step chiude con: build verde, lint e typecheck, test, commit e PR.
 | R4 | Doppia prenotazione in concorrenza | Bassa | Alto | Exclusion constraint + test concorrente |
 | R5 | Free tier modificati o ridotti dai provider | Media | Medio | Container standard e Postgres standard: migrazione a costo basso. Verifica in Fase 4 |
 | R6 | Email nello spam | Media | Medio | Dominio di invio con SPF, DKIM e DMARC (richiede un dominio, Q2) |
-| R7 | SEO limitata delle pagine attività con una SPA | Media | Medio | Il server inietta title, meta e Open Graph per `/b/{slug}` nell'`index.html` (Q4) |
+| R7 | SEO limitata delle pagine attività con una SPA | Media | Medio | Il server inietta title, meta e Open Graph per `/b/{slug}` nell'`index.html` (Q4), più i dati strutturati LocalBusiness con l'orario di apertura (DEC-052) |
 | R8 | Limite di 100 email al giorno di Resend | Bassa (MVP) | Medio | Monitorare l'uso; Resend Pro quando serve |
 | R9 | Complessità di Docker e CI per un livello junior in DevOps | Media | Basso | Ogni step DevOps spiegato e documentato nel README |
 
