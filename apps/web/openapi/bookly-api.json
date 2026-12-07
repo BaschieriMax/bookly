@@ -3771,6 +3771,15 @@
           },
           "ownerLastName": {
             "type": "string"
+          },
+          "openingHours": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/WorkingIntervalDto"
+            }
           }
         }
       },

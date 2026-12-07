@@ -82,6 +82,60 @@ describe('TenantsPage', () => {
       ownerEmail: 'gianni@example.test',
       ownerFirstName: 'Gianni',
       ownerLastName: 'Sfumo',
+      openingHours: [],
+    })
+  })
+
+  it('creates a tenant with its opening hours and stops on overlapping intervals', async () => {
+    asSuperAdmin()
+    let body: Record<string, unknown> | null = null
+    server.use(
+      http.get('/api/platform/tenants', () => HttpResponse.json([tenant()])),
+      http.post('/api/platform/tenants', async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>
+        return HttpResponse.json(tenant({ id: 't-2', slug: 'sfumo', name: 'Sfumo' }), {
+          status: 201,
+        })
+      }),
+    )
+    renderApp('/platform/tenant')
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Nuova attività' }, { timeout: 5000 }),
+    )
+    const dialog = await screen.findByRole('dialog', { name: 'Nuova attività' })
+    await userEvent.type(within(dialog).getByLabelText("Nome dell'attività"), 'Sfumo')
+    await userEvent.type(within(dialog).getByLabelText('Email del titolare'), 'g@example.test')
+    await userEvent.type(within(dialog).getByLabelText('Nome'), 'Gianni')
+    await userEvent.type(within(dialog).getByLabelText('Cognome'), 'Sfumo')
+    expect(within(dialog).getByRole('group', { name: 'Orario di apertura' })).toBeInTheDocument()
+
+    // Monday 09:00–13:00 then 13:00–19:00; Saturday 09:00–13:00.
+    const addMonday = within(dialog).getByRole('button', { name: 'Aggiungi fascia Lunedì' })
+    await userEvent.click(addMonday)
+    await userEvent.click(addMonday)
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Aggiungi fascia Sabato' }))
+
+    // An overlap is shown on the day and nothing is sent.
+    const mondayFrom = within(dialog).getAllByLabelText('Lunedì Dalle')[1]!
+    await userEvent.clear(mondayFrom)
+    await userEvent.type(mondayFrom, '12:00')
+    expect(within(dialog).getByRole('alert')).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Nuova attività' }))
+    expect((await screen.findAllByText(/Controlla l'orario di apertura/))[0]).toBeInTheDocument()
+    expect(body).toBeNull()
+
+    await userEvent.clear(mondayFrom)
+    await userEvent.type(mondayFrom, '14:30')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Nuova attività' }))
+
+    expect((await screen.findAllByText(/abbiamo inviato l'invito/))[0]).toBeInTheDocument()
+    expect(body).toMatchObject({
+      openingHours: [
+        { dayOfWeek: 1, start: '09:00', end: '13:00' },
+        { dayOfWeek: 1, start: '14:30', end: '19:00' },
+        { dayOfWeek: 6, start: '09:00', end: '13:00' },
+      ],
     })
   })
 

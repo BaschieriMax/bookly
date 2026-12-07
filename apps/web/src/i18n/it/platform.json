@@ -72,6 +72,8 @@
       "slug": "Indirizzo della pagina",
       "slugHint": "turnora.it/b/{{slug}} — solo lettere minuscole, numeri e trattini.",
       "timeZone": "Fuso orario",
+      "openingHours": "Orario di apertura",
+      "openingHoursHint": "Facoltativo. I clienti lo vedono sulla pagina e ogni nuovo operatore parte con questo orario. Se lo lasci vuoto, l'attività risulta chiusa finché il titolare non lo imposta in Impostazioni.",
       "owner": "Titolare",
       "ownerEmail": "Email del titolare",
       "ownerFirstName": "Nome",
@@ -99,7 +101,10 @@
     "booking": {
       "concurrent_update": "Un appuntamento è cambiato nel frattempo: controlla il numero e riprova."
     },
-    "admin": { "invalid_time_zone": "Fuso orario non valido." },
+    "admin": {
+      "invalid_time_zone": "Fuso orario non valido.",
+      "overlapping_hours": "Controlla l'orario di apertura: ogni fascia deve finire dopo l'inizio e non sovrapporsi alle altre dello stesso giorno."
+    },
     "tenant": { "not_found": "Attività non trovata." },
     "load": "Impossibile caricare i dati. Riprova."
   }

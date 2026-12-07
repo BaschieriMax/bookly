@@ -130,6 +130,51 @@ public sealed class PlatformTests(PostgresFixture database) : IDisposable
     }
 
     [Fact]
+    public async Task A_new_tenant_can_start_with_its_opening_hours()
+    {
+        using var admin = await SuperAdminAsync();
+        var slug = NewSlug();
+        object WithHours(string tenantSlug, params object[] intervals) => new
+        {
+            name = "Sfumo Barber",
+            slug = tenantSlug,
+            timeZone = "Europe/Rome",
+            ownerEmail = NewEmail(),
+            ownerFirstName = "Gianni",
+            ownerLastName = "Sfumo",
+            openingHours = intervals,
+        };
+
+        // Overlapping hours: rejected before anything is created, so the address stays free.
+        using var overlapping = await admin.PostAsync("/api/platform/tenants", WithHours(
+            slug,
+            new { dayOfWeek = 1, start = "09:00", end = "13:00" },
+            new { dayOfWeek = 1, start = "12:00", end = "18:00" }));
+        Assert.Equal(HttpStatusCode.BadRequest, overlapping.StatusCode);
+        Assert.Equal("admin.overlapping_hours", await CodeAsync(overlapping));
+
+        using var created = await admin.PostAsync("/api/platform/tenants", WithHours(
+            slug,
+            new { dayOfWeek = 2, start = "14:30", end = "19:00" },
+            new { dayOfWeek = 2, start = "09:00", end = "13:00" },
+            new { dayOfWeek = 6, start = "09:00", end = "12:30" }));
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+
+        using var client = _factory.CreateClient();
+        var tenant = await client.GetFromJsonAsync<JsonElement>($"/api/public/tenants/{slug}");
+        string[] hours = [.. tenant.GetProperty("openingHours").EnumerateArray()
+            .Select(i => $"{i.GetProperty("dayOfWeek").GetInt32()} {i.GetProperty("start").GetString()}-{i.GetProperty("end").GetString()}")];
+        Assert.Equal(["2 09:00:00-13:00:00", "2 14:30:00-19:00:00", "6 09:00:00-12:30:00"], hours);
+
+        // Without opening hours the business starts closed every day, as before.
+        var bare = NewSlug();
+        using var withoutHours = await admin.PostAsync("/api/platform/tenants", NewTenant(bare, NewEmail()));
+        Assert.Equal(HttpStatusCode.Created, withoutHours.StatusCode);
+        var bareTenant = await client.GetFromJsonAsync<JsonElement>($"/api/public/tenants/{bare}");
+        Assert.Equal(0, bareTenant.GetProperty("openingHours").GetArrayLength());
+    }
+
+    [Fact]
     public async Task Existing_accounts_become_owners_and_pending_invitations_can_be_resent()
     {
         using var admin = await SuperAdminAsync();

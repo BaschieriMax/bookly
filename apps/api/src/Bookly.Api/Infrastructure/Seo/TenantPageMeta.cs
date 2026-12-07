@@ -43,6 +43,7 @@ public sealed class WebRootIndexHtmlProvider(IWebHostEnvironment environment) : 
 /// business name. DEC-043: adding the page to the home screen shows the business name and its
 /// icon (Turnora's when it has none). Everything else in the shell is unchanged; the SPA takes over
 /// in the browser (useHomeScreenMeta keeps the same tags on client-side navigation).
+/// DEC-052: the page also carries the schema.org LocalBusiness data with the opening hours.
 /// </summary>
 public static class TenantPageMeta
 {
@@ -71,7 +72,7 @@ public static class TenantPageMeta
 
         var tenant = await db.Tenants.AsNoTracking()
             .Where(t => t.Slug == slug && t.Status == TenantStatus.Active)
-            .Select(t => new { t.Slug, t.Name, t.Address, HasLogo = t.Logo != null, HasIcon = t.Logo != null && t.Logo.IconData != null })
+            .Select(t => new { t.Id, t.Slug, t.Name, t.Phone, t.Address, HasLogo = t.Logo != null, HasIcon = t.Logo != null && t.Logo.IconData != null })
             .SingleOrDefaultAsync(cancellationToken);
 
         context.Response.Headers.CacheControl = "no-cache";
@@ -103,10 +104,20 @@ public static class TenantPageMeta
             $"<meta property=\"og:url\" content=\"{encoder.Encode(url)}\" />",
             "<meta name=\"twitter:card\" content=\"summary\" />",
         };
-        if (tenant.HasLogo)
+        var logoUrl = tenant.HasLogo ? $"{baseUrl}/api/public/tenants/{Uri.EscapeDataString(tenant.Slug)}/logo" : null;
+        if (logoUrl is not null)
         {
-            tags.Add($"<meta property=\"og:image\" content=\"{encoder.Encode($"{baseUrl}/api/public/tenants/{Uri.EscapeDataString(tenant.Slug)}/logo")}\" />");
+            tags.Add($"<meta property=\"og:image\" content=\"{encoder.Encode(logoUrl)}\" />");
         }
+
+        // DEC-052: business data and opening hours for Google (local SEO). No tenant context here, so the
+        // tenant filter is replaced by an explicit TenantId.
+        var openingHours = await db.OpeningHours.AsNoTracking()
+            .IgnoreQueryFilters([AppDbContext.TenantFilter])
+            .Where(o => o.TenantId == tenant.Id)
+            .Select(o => new OpeningInterval(o.DayOfWeek, o.StartLocal, o.EndLocal))
+            .ToListAsync(cancellationToken);
+        tags.Add(LocalBusinessJsonLd.ScriptTag(tenant.Name, url, tenant.Phone, tenant.Address, logoUrl, openingHours));
 
         var page = html
             .Replace(ShellTags.Title, string.Join("\n    ", tags), StringComparison.Ordinal)

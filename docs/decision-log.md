@@ -1715,11 +1715,51 @@ modifica dell'orario di apertura a tutti gli operatori (cancellerebbe gli orari 
 
 Consequences:
 La pagina pubblica mostra l'orario abituale: ferie e assenze non compaiono lì (le
-prenotazioni restano corrette). Le attività create dalla Piattaforma partono senza orario di
-apertura finché il titolare non lo imposta.
+prenotazioni restano corrette). Dal miglioramento 35 il super-admin può già impostare l'orario
+di apertura nel dialog «Nuova attività» della Piattaforma (stesso editor, facoltativo:
+`CreateTenantRequest.OpeningHours`, salvato nello stesso SaveChanges dell'attività e validato
+con WeeklyIntervals prima di creare qualcosa); lasciato vuoto, l'attività parte chiusa finché
+il titolare non lo imposta.
 
 Status:
 Approved (Massimo, 1/12/2026)
+```
+
+```text
+Decision:
+DEC-052 — Orario di apertura nei dati strutturati per Google (SEO locale)
+
+Context:
+Miglioramento 33. Con l'orario di apertura (DEC-051) Google può mostrare l'attività con gli
+orari nei risultati locali, se la pagina pubblica li dichiara con schema.org.
+
+Decision:
+- TenantPageMeta, che già scrive title, canonical e Open Graph per /b/{slug}, aggiunge un
+  blocco <script type="application/ld+json"> con un LocalBusiness: @id e url (la pagina
+  canonica), name, telephone, address (PostalAddress con l'indirizzo intero in streetAddress,
+  perché è un solo campo libero), image (il logo, se c'è) e openingHoursSpecification.
+- Un OpeningHoursSpecification per ogni fascia distinta, con tutti i giorni che la hanno:
+  «Lun–Sab 09:00–13:00 e 14:30–19:00» diventano due voci di sei giorni. I giorni chiusi non
+  compaiono. Orari HH:mm nell'ora locale dell'attività, come chiede schema.org.
+- Proprietà senza valore (telefono, indirizzo, logo, orari) si omettono.
+- JSON scritto con System.Text.Json e JavaScriptEncoder.Create(UnicodeRanges.All): < > & e
+  le virgolette diventano \uXXXX (un nome non può chiudere lo script), le lettere accentate
+  restano leggibili. Il blocco è un data block: la CSP (script-src 'self') non lo riguarda.
+- Solo lato server: Google legge l'HTML servito; la navigazione interna della SPA non lo
+  ricrea. Attività sospese o inesistenti (404) non hanno il blocco.
+
+Alternatives:
+Un tipo più preciso (HairSalon, BeautySalon…) richiede la categoria dell'attività, che oggi
+non c'è; JSON-LD scritto dal frontend (Google lo legge solo dopo il rendering, meno
+affidabile); microdata nel markup della pagina.
+
+Consequences:
+Nessun cambiamento all'API né al frontend. Chiusure per ferie e festivi (miglioramento 20)
+potranno aggiungersi come specialOpeningHoursSpecification. L'indirizzo in un solo campo
+limita la qualità dei dati per Google (via, CAP e città separati sarebbero meglio).
+
+Status:
+Approved (Massimo, 7/12/2026: miglioramento 33)
 ```
 
 ```text
