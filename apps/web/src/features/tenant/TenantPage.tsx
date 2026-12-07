@@ -65,12 +65,12 @@ export default function TenantPage() {
           {t('chooseService')}
         </h2>
         {isPending && <ListSkeleton rows={4} />}
-        <ul className="flex animate-stagger flex-col">
+        <ul className="flex animate-stagger flex-col divide-y divide-border">
           {services?.map((service) => (
             <li key={service.id}>
               <Link
                 to={`${booking}?servizio=${service.id}`}
-                className="flex min-h-11 items-center gap-3 border-b border-border py-4"
+                className="flex min-h-11 items-center gap-3 py-4"
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-lg font-semibold">{service.name}</span>
