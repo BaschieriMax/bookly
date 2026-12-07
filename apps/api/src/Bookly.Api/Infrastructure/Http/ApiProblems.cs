@@ -13,6 +13,7 @@ internal static class ErrorCodes
 {
     public const string InvalidCredentials = "auth.invalid_credentials";
     public const string InvalidToken = "auth.invalid_token";
+    public const string MonitoringDisabled = "jobs.monitoring_disabled";
     public const string InvalidAntiforgery = "auth.invalid_antiforgery";
     public const string ValidationFailed = "validation.failed";
     public const string TenantNotFound = "tenant.not_found";
