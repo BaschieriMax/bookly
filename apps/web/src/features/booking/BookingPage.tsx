@@ -25,6 +25,8 @@ import { isApiError } from '@/services/apiClient'
 import type { MyAppointment, PublicService, PublicTenant } from '@/types/api'
 import { useCreateAppointment, useResendConfirmation } from './bookingApi'
 import { MonthCalendar } from '@/components/ui/MonthCalendar'
+import { DayMarksLegend } from '@/components/ui/DayMarksLegend'
+import type { DayMark } from '@/components/ui/dayMarks'
 import { ClosureNotice } from '@/features/tenant/ClosureNotice'
 import { Select } from '@/components/ui/Select'
 import { initials } from '@/lib/initials'
@@ -252,6 +254,17 @@ function ScheduleStep({
     () => new Set(days.data?.days.filter((d) => d.available).map((d) => d.date)),
     [days.data],
   )
+  // Closed days crossed out, full ones with a dot (DEC-056): both stay disabled.
+  const marks = useMemo(() => {
+    const result: Record<string, DayMark> = {}
+    if (days.isPlaceholderData) return result
+    for (const day of days.data?.days ?? []) {
+      if (day.status === 'Closed')
+        result[day.date] = { kind: 'closed', label: t('dayMarks.closed') }
+      if (day.status === 'Full') result[day.date] = { kind: 'full', label: t('dayMarks.full') }
+    }
+    return result
+  }, [days.data, days.isPlaceholderData, t])
 
   const slotList = slots.data?.slots ?? []
 
@@ -301,6 +314,14 @@ function ScheduleStep({
               { after: fromDateKey(lastDay) },
               (day: Date) =>
                 !days.isPlaceholderData && days.isSuccess && !availableDays.has(dateKey(day)),
+            ]}
+            marks={marks}
+          />
+          <DayMarksLegend
+            className="mt-1 px-1"
+            items={[
+              { kind: 'full', label: t('dayMarks.legendFull') },
+              { kind: 'closed', label: t('dayMarks.legendClosed') },
             ]}
           />
         </fieldset>

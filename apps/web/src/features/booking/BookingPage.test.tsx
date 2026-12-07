@@ -50,6 +50,40 @@ describe('BookingPage', () => {
     })
   })
 
+  it('crosses out closed days and dots full ones, both disabled (DEC-056)', async () => {
+    const closed = addDays(day, 1)
+    server.use(
+      http.get('/api/public/tenants/barberia-demo/availability/days', () =>
+        HttpResponse.json({
+          timeZone: 'Europe/Rome',
+          days: [
+            { date: day, available: false, status: 'Full' },
+            { date: closed, available: false, status: 'Closed' },
+          ],
+        }),
+      ),
+    )
+    renderApp(scheduleUrl)
+
+    await screen.findByRole('grid', {}, { timeout: 5000 })
+    const label = (key: string) =>
+      new Intl.DateTimeFormat('it-IT', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }).format(new Date(`${key}T12:00:00`))
+    expect(
+      await screen.findByRole('button', {
+        name: new RegExp(`${label(day)}.*tutto prenotato`, 'i'),
+      }),
+    ).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: new RegExp(`${label(closed)}.*chiuso`, 'i') }),
+    ).toBeDisabled()
+    expect(screen.getByText('Tutto prenotato')).toBeInTheDocument()
+  })
+
   it('picks the staff member from a dropdown, «Qualsiasi operatore» first (DEC-050)', async () => {
     const asked: (string | null)[] = []
     server.use(

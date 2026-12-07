@@ -366,6 +366,87 @@
         }
       }
     },
+    "/api/admin/availability/days": {
+      "get": {
+        "tags": [
+          "AdminAvailability"
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "staffId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "serviceId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "ignoreAppointmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayStatusesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/closures": {
       "get": {
         "tags": [
@@ -4319,6 +4400,55 @@
           }
         }
       },
+      "DayStatusDto": {
+        "required": [
+          "date",
+          "status",
+          "closureKind",
+          "closureLabel"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string"
+          },
+          "closureKind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "closureLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "DayStatusesDto": {
+        "required": [
+          "today",
+          "days"
+        ],
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayStatusDto"
+            }
+          }
+        }
+      },
       "DeleteAccountRequest": {
         "required": [
           "password"
@@ -5083,7 +5213,8 @@
       "PublicDayDto": {
         "required": [
           "date",
-          "available"
+          "available",
+          "status"
         ],
         "type": "object",
         "properties": {
@@ -5093,6 +5224,9 @@
           },
           "available": {
             "type": "boolean"
+          },
+          "status": {
+            "type": "string"
           }
         }
       },
@@ -5891,6 +6025,9 @@
   "tags": [
     {
       "name": "AdminAppointments"
+    },
+    {
+      "name": "AdminAvailability"
     },
     {
       "name": "AdminClosures"

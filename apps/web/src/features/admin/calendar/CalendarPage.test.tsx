@@ -396,6 +396,58 @@ describe('CalendarPage', () => {
     expect(screen.queryByRole('grid')).not.toBeInTheDocument()
   })
 
+  it('marks closed and full days in the date picker and in the move strip (DEC-056)', async () => {
+    asOwner()
+    const queries: string[] = []
+    server.use(
+      http.get('/api/admin/calendar', ({ request }) => {
+        const url = new URL(request.url)
+        return HttpResponse.json(
+          calendar(url.searchParams.get('from')!, url.searchParams.get('to')!, [appointment()]),
+        )
+      }),
+      http.get('/api/admin/availability/days', ({ request }) => {
+        const url = new URL(request.url)
+        queries.push(url.search)
+        return HttpResponse.json({
+          today: '2026-08-01',
+          days: [
+            { date: '2099-03-02', status: 'Free', closureKind: null, closureLabel: null },
+            {
+              date: '2099-03-03',
+              status: 'Closed',
+              closureKind: 'Holiday',
+              closureLabel: 'Natale',
+            },
+            { date: '2099-03-04', status: 'Full', closureKind: null, closureLabel: null },
+            { date: '2099-03-05', status: 'Off', closureKind: null, closureLabel: null },
+          ],
+        })
+      }),
+    )
+    renderApp('/admin?data=2099-03-02')
+
+    await userEvent.click(await screen.findByRole('button', { name: /lunedì 2 marzo 2099/i }))
+    expect(
+      await screen.findByRole('button', { name: /martedì 3 marzo 2099, chiuso · Natale/i }),
+    ).toBeEnabled()
+    expect(screen.getByRole('button', { name: /mercoledì 4 marzo 2099, pieno/i })).toBeEnabled()
+    expect(
+      screen.getByRole('button', { name: /giovedì 5 marzo 2099, chiuso, nessuno lavora/i }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Pieno')).toBeInTheDocument()
+    expect(queries).toContain('?from=2099-03-01&to=2099-03-31')
+    await userEvent.keyboard('{Escape}')
+
+    await userEvent.click(await screen.findByRole('button', { name: /10:00 Taglio · Mario Rossi/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Appuntamento 10:00 – 10:30' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Sposta' }))
+    expect(await within(dialog).findByRole('button', { name: 'mer 4 marzo, pieno' })).toBeEnabled()
+    expect(within(dialog).getByRole('button', { name: 'mar 3 marzo, chiuso' })).toBeDisabled()
+    // The strip asks for the moved appointment's own length, without counting it.
+    expect(queries.some((q) => q.includes('ignoreAppointmentId=appt-1'))).toBe(true)
+  })
+
   it('applies the filters from the sheet and removes them from the chips (DEC-041)', async () => {
     asOwner()
     const requested: string[] = []

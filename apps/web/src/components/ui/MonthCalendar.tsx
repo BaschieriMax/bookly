@@ -1,5 +1,7 @@
 import { DayPicker, type Matcher } from 'react-day-picker'
 import { it } from 'react-day-picker/locale'
+import { dateKey } from '@/lib/format'
+import type { DayMarkKind, DayMarks } from './dayMarks'
 
 export interface MonthCalendarProps {
   selected: Date | undefined
@@ -22,7 +24,22 @@ export interface MonthCalendarProps {
   autoFocus?: boolean
   /** Today in the business's time zone; the browser's by default. */
   today?: Date
+  /** Closed, full and absent days (DEC-056), by "YYYY-MM-DD". */
+  marks?: DayMarks
 }
+
+const NO_MARKS: DayMarks = {}
+
+const longDay = (date: Date) =>
+  new Intl.DateTimeFormat('it-IT', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(date)
+
+const markOf = (marks: DayMarks, kind: DayMarkKind) => (date: Date) =>
+  marks[dateKey(date)]?.kind === kind
 
 const filled =
   '[&>button]:bg-primary [&>button]:font-bold [&>button]:text-primary-fg [&>button]:hover:bg-primary-hover'
@@ -52,6 +69,7 @@ export function MonthCalendar({
   size = 'md',
   autoFocus,
   today = new Date(),
+  marks = NO_MARKS,
 }: MonthCalendarProps) {
   const navButton =
     'flex items-center justify-center rounded-control text-ink transition-colors hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:opacity-30 disabled:hover:bg-transparent [&_svg]:size-4 [&_svg]:fill-current'
@@ -74,7 +92,20 @@ export function MonthCalendar({
       showOutsideDays={false}
       autoFocus={autoFocus}
       today={today}
+      labels={{
+        // "martedì 24 dicembre 2026, chiuso · Natale": the mark is read after the date.
+        labelDayButton: (date, modifiers, options, dateLib) => {
+          const base = it.labels?.labelDayButton
+          const label =
+            typeof base === 'function' ? base(date, modifiers, options, dateLib) : longDay(date)
+          const mark = marks[dateKey(date)]
+          return mark ? `${label}, ${mark.label}` : label
+        },
+      }}
       modifiers={{
+        closed: markOf(marks, 'closed'),
+        full: markOf(marks, 'full'),
+        absent: markOf(marks, 'absent'),
         // Today keeps its ring only while it is not the chosen day (filled wins).
         todayRing: (date: Date) => sameDay(date, today) && !(selected && sameDay(date, selected)),
         band: band ? { from: band.from, to: band.to } : [],
@@ -87,6 +118,11 @@ export function MonthCalendar({
         band: 'bg-primary-soft first:rounded-l-control last:rounded-r-control',
         bandStart: `rounded-l-control ${bandEndsFilled ? filled : ''}`,
         bandEnd: `rounded-r-control ${bandEndsFilled ? filled : ''}`,
+        // Crossed out, not dimmed: an enabled day must keep its contrast (axe).
+        closed: '[&>button]:font-normal [&>button]:text-muted [&>button]:line-through',
+        // A dot under the number, white on the chosen day.
+        full: "[&>button]:relative [&>button]:after:absolute [&>button]:after:bottom-1 [&>button]:after:left-1/2 [&>button]:after:size-1.5 [&>button]:after:-translate-x-1/2 [&>button]:after:rounded-pill [&>button]:after:bg-warning [&>button]:after:content-[''] [&[data-selected]>button]:after:bg-primary-fg",
+        absent: 'bg-warning-soft first:rounded-l-control last:rounded-r-control',
       }}
       classNames={{
         root: 'w-full',

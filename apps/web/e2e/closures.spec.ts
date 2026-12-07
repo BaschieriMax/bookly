@@ -57,6 +57,14 @@ test('a closure of the whole business shows on the public page (DEC-054)', async
   await expect(notice).toContainText('Patrono E2E. Prenota un altro giorno.')
   await expectAccessible(page)
 
+  // The calendar's date picker crosses the day out and names it (DEC-056).
+  await page.goto(`/admin?data=${date}`)
+  await page.getByRole('heading', { level: 2 }).getByRole('button').first().click()
+  await expect(page.getByRole('button', { name: /, chiuso · Patrono E2E$/ })).toBeVisible()
+  await expect(page.getByText('Chiuso · Patrono E2E')).toBeVisible()
+  await expectAccessible(page)
+  await page.keyboard.press('Escape')
+
   // Leave the day open for the other specs and browsers.
   await page.goto('/admin/orari')
   await page

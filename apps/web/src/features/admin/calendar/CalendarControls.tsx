@@ -7,8 +7,11 @@ import { CheckboxField } from '@/components/ui/CheckboxField'
 import { Dialog } from '@/components/ui/Dialog'
 import { LazyMonthCalendar } from '@/components/ui/LazyMonthCalendar'
 import { Select, type SelectItem } from '@/components/ui/Select'
-import { addDays, dateKey, fromDateKey, weekdayShortOfKey } from '@/lib/format'
+import { DayMarksLegend } from '@/components/ui/DayMarksLegend'
+import { monthRange } from '@/components/ui/dayMarks'
+import { addDays, capitalize, dateKey, fromDateKey, weekdayShortOfKey } from '@/lib/format'
 import { weekStart, type CalendarView } from './calendarModel'
+import { bookingMarks, useDayStatuses } from './dayStatusApi'
 
 interface DateNavigatorProps {
   date: string
@@ -23,6 +26,8 @@ interface DateNavigatorProps {
   onMove: (direction: -1 | 1) => void
   onToday: () => void
   onPick: (date: string) => void
+  /** Staff filter of the calendar: closed and full days are theirs (DEC-056). */
+  staffId?: string | null
 }
 
 const dayMonth = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' })
@@ -52,14 +57,25 @@ export function DateNavigator({
   onMove,
   onToday,
   onPick,
+  staffId = null,
 }: DateNavigatorProps) {
   const { t } = useTranslation(['admin', 'common'])
   const [open, setOpen] = useState(false)
+  const [month, setMonth] = useState(() => fromDateKey(date))
   const monday = weekStart(date)
   const pick = (key: string) => {
     onPick(key)
     setOpen(false)
   }
+  // Each opening starts from the month of the date shown.
+  const toggle = (next: boolean) => {
+    if (next) setMonth(fromDateKey(date))
+    setOpen(next)
+  }
+  // Closed and full days of the month shown, loaded only while the calendar is open.
+  const days = useDayStatuses({ ...monthRange(month), staffId }, open)
+  const marks = bookingMarks(days.data?.days, t, staffId !== null)
+  const dateMark = marks[date]
   return (
     <div className="flex items-center gap-1 xl:gap-2">
       <Button
@@ -70,7 +86,7 @@ export function DateNavigator({
       >
         <ChevronLeft aria-hidden="true" className="size-5" />
       </Button>
-      <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Root open={open} onOpenChange={toggle}>
         <h2 aria-live="polite" className="group min-w-0 flex-1 xl:flex-none">
           <Popover.Trigger className="flex min-h-11 w-full items-center justify-center gap-1 rounded-control border border-border bg-surface px-2 text-[15px] font-semibold transition-colors hover:border-ink/60 data-[state=open]:border-primary data-[state=open]:ring-3 data-[state=open]:ring-primary/25 sm:gap-1.5 sm:px-3 sm:text-base xl:border-transparent xl:bg-transparent xl:text-lg xl:hover:border-transparent xl:hover:bg-subtle">
             <span aria-hidden="true" className="min-w-0 truncate sm:hidden">
@@ -96,11 +112,21 @@ export function DateNavigator({
               selected={fromDateKey(date)}
               onSelect={(day) => pick(dateKey(day))}
               today={fromDateKey(today)}
+              month={month}
+              onMonthChange={setMonth}
+              marks={marks}
               band={
                 view === 'week'
                   ? { from: fromDateKey(monday), to: fromDateKey(addDays(monday, 6)) }
                   : undefined
               }
+            />
+            <DayMarksLegend
+              className="mt-1 px-1.5"
+              items={[
+                { kind: 'full', label: t('dayMarks.legendFull') },
+                { kind: 'closed', label: t('dayMarks.legendClosed') },
+              ]}
             />
             <div className="-mx-3 mt-2 flex items-center justify-between gap-2 border-t border-border px-3 pt-2">
               <button
@@ -110,10 +136,13 @@ export function DateNavigator({
               >
                 {t('common:date.today')}
               </button>
-              {view === 'week' && (
+              {view === 'week' ? (
                 <span className="text-sm text-muted">
                   {t('calendar.weekOf', weekRange(monday))}
                 </span>
+              ) : (
+                // What the day shown has: "Chiuso · Natale", "Pieno".
+                dateMark && <span className="text-sm text-muted">{capitalize(dateMark.label)}</span>
               )}
             </div>
           </Popover.Content>

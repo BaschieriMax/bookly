@@ -140,6 +140,7 @@ export function MoveAppointmentStep({
           today={today}
           hours={hours}
           staffId={staffId}
+          ignoreAppointmentId={appointment.id}
           onPick={pickDay}
         />
 
