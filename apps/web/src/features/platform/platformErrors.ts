@@ -8,6 +8,7 @@ const known = [
   'platform.cancel_requires_suspension',
   'booking.concurrent_update',
   'admin.invalid_time_zone',
+  'admin.overlapping_hours',
   'tenant.not_found',
 ] as const
 

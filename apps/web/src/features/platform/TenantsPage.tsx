@@ -17,6 +17,8 @@ import {
   EmptyState,
   QueryState,
 } from '@/features/admin/AdminUi'
+import { invalidDays, toIntervals, type EditableInterval } from '@/features/admin/scheduleModel'
+import { WeeklyHoursFields } from '@/features/admin/WeeklyHoursFields'
 import { SLUG_PATTERN, slugify } from '@/lib/slug'
 import type { PlatformOwner, PlatformTenant } from '@/types/api'
 import {
@@ -94,6 +96,8 @@ function CreateTenantDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation(['platform', 'common', 'admin'])
   const create = useCreateTenant()
   const [slugEdited, setSlugEdited] = useState(false)
+  // Opening hours of the new business (miglioramento 35): optional, empty = closed every day.
+  const [hours, setHours] = useState<EditableInterval[]>([])
   const {
     register,
     handleSubmit,
@@ -115,8 +119,12 @@ function CreateTenantDialog({ onClose }: { onClose: () => void }) {
   const formId = 'create-tenant-form'
 
   const onSubmit = handleSubmit(async (values) => {
+    if (invalidDays(hours).size > 0) {
+      toast.error(t('errors.admin.overlapping_hours'))
+      return
+    }
     try {
-      await create.mutateAsync(values)
+      await create.mutateAsync({ ...values, openingHours: toIntervals(hours) })
       toast.success(t('tenants.created'))
       onClose()
     } catch (error) {
@@ -130,6 +138,7 @@ function CreateTenantDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog
       open
+      size="wide"
       title={t('tenants.new')}
       closeLabel={t('admin:actions.close')}
       onClose={onClose}
@@ -176,6 +185,11 @@ function CreateTenantDialog({ onClose }: { onClose: () => void }) {
             />
           )}
         />
+        <fieldset className="flex min-w-0 flex-col border-t border-border pt-4">
+          <legend className="pt-4 text-sm font-semibold">{t('tenants.fields.openingHours')}</legend>
+          <p className="text-sm text-muted">{t('tenants.fields.openingHoursHint')}</p>
+          <WeeklyHoursFields intervals={hours} onChange={setHours} />
+        </fieldset>
         <fieldset className="flex flex-col gap-4 border-t border-border pt-4">
           <legend className="pt-4 text-sm font-semibold">{t('tenants.fields.owner')}</legend>
           <OwnerFields

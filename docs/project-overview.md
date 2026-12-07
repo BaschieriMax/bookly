@@ -96,7 +96,7 @@ Competenze tecniche basse per clienti e titolari: la UX deve essere semplice e g
 | `/admin/staff` | CRUD operatori e servizi offerti | Owner |
 | `/admin/orari` | Orari settimanali e assenze | Owner (lo Staff vede i propri) |
 | `/admin/impostazioni` | Dati dell'attività, orario di apertura (DEC-051), finestra di disdetta, intervallo degli slot, avvisi via email | Owner |
-| `/platform/tenant` | Elenco, creazione e sospensione tenant (annullamento degli appuntamenti futuri e stato degli avvisi), inviti | SuperAdmin |
+| `/platform/tenant` | Elenco, creazione (con orario di apertura facoltativo) e sospensione tenant (annullamento degli appuntamenti futuri e stato degli avvisi), inviti | SuperAdmin |
 | `/privacy`, `/termini` | Documenti legali | Pubblica |
 
 Nota: le URL visibili sono in italiano. Codice, route name e chiavi i18n sono in inglese.
@@ -274,7 +274,7 @@ Prefisso `/api`. JSON. Errori in formato `ProblemDetails` con `code`. Le richies
 | GET/PUT | `/admin/staff/{id}/working-hours` | Owner, Staff (se stesso) | Sostituzione completa della settimana |
 | GET/POST/DELETE | `/admin/staff/{id}/time-off[/{id}]` | Owner, Staff (se stesso) | |
 | GET/PUT | `/admin/settings` | Owner | |
-| GET/POST | `/platform/tenants` | SuperAdmin | |
+| GET/POST | `/platform/tenants` | SuperAdmin | POST con `openingHours` facoltativo (DEC-051) |
 | POST | `/platform/tenants/{id}/suspend` · `/activate` · `/invite-owner` | SuperAdmin | |
 | GET | `/platform/tenants/{id}/future-appointments` | SuperAdmin | Solo il numero di appuntamenti futuri confermati (DEC-039) |
 | PUT | `/platform/tenants/{id}/status` | SuperAdmin | `cancelFutureAppointments` con `Suspended`: annulla i futuri e mette in coda gli avvisi (DEC-039) |
