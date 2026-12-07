@@ -1667,3 +1667,50 @@ I campi ora restano quelli del browser. Nessun cambiamento all'API.
 Status:
 Approved (Massimo, 1/12/2026)
 ```
+
+```text
+Decision:
+DEC-054 — Chiusure dell'attività per ferie e festivi
+
+Context:
+Le assenze erano solo per operatore: per chiudere l'attività ad agosto o a Natale bisognava
+inserire un'assenza per ciascuno, e la pagina pubblica non diceva perché non c'erano orari.
+Massimo ha chiesto le chiusure di tutta l'attività, mostrate anche sulla pagina pubblica
+(«Chiuso per ferie fino al …»), e ha approvato il prototipo «Turnora – Chiusure per ferie e
+festivi» (7/12/2026). (DEC-051…053 sono delle PR sull'orario di apertura, aperte in parallelo.)
+
+Decision:
+- Entità TenantClosure: giorni locali interi, inizio e fine compresi (DateOnly, nessun istante:
+  un cambio di fuso tiene chiusi gli stessi giorni), tipo Vacation / Holiday / Other (Ferie,
+  Festività, Altro) ed etichetta pubblica facoltativa (max 60). Al massimo 366 giorni, fine non
+  nel passato, nessuna sovrapposizione con un'altra chiusura (409 admin.overlapping_closure);
+  chiusure adiacenti consentite.
+- /api/admin/closures (GET, POST, DELETE), solo titolare. Come per le assenze, gli appuntamenti
+  già presi restano: la risposta dice quanti sono e la UI avvisa di spostarli o annullarli.
+- AvailabilityService: nei giorni chiusi nessuno slot (quindi niente prenotazioni online né
+  giorni disponibili nel calendario della prenotazione). Dal calendario un inserimento in un
+  giorno chiuso risponde 422 admin.business_closed e si conferma con AllowOutsideHours, come
+  fuori orario; «Sposta» su un giorno chiuso è rifiutato.
+- CalendarDto.Closures: il calendario mostra «Attività chiusa · Ferie» sopra la griglia e
+  «chiuso» nella striscia della settimana; gli orari liberi (openSlots) sono vuoti.
+- /api/public/tenants/{slug}/closures: oggi nel fuso dell'attività e le chiusure fino
+  all'orizzonte di prenotazione, con quelle adiacenti unite (Closures.Merge), così «fino a»
+  indica l'ultimo giorno prima della riapertura. Endpoint a sé per non toccare PublicTenantDto.
+- Pagina pubblica e passo «Giorno e orario» della prenotazione: ClosureNotice con «Chiuso per
+  ferie fino a domenica 23 agosto · Riapriamo lunedì 24 agosto» (oggi chiuso) o «Chiuso per
+  ferie dal 10 al 23 agosto» (in arrivo), nei colori dell'attività.
+- Gestione: riquadro «Chiusure dell'attività» in Orari e assenze (solo titolare), con
+  l'anteprima della frase che vedranno i clienti.
+
+Alternatives:
+Un'assenza per ogni operatore (lungo, e la pagina pubblica non lo sa); chiusure con orari
+(per mezza giornata bastano le assenze degli operatori); annullare da soli gli appuntamenti
+nei giorni chiusi (irreversibile, manda email: deve deciderlo il titolare).
+
+Consequences:
+Nuova tabella TenantClosures. Il calendario a comparsa di «Sposta» e «Nuovo appuntamento» non
+segna ancora i giorni chiusi (miglioramento 31): mostra solo nessun orario libero.
+
+Status:
+Approved (Massimo, 7/12/2026)
+```

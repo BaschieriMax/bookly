@@ -5,6 +5,7 @@ import { bookingPath, paths } from '@/app/paths'
 import { BrandMark } from '@/components/layout/BrandMark'
 import { ListSkeleton } from '@/components/ui/Skeleton'
 import { formatDuration, formatPrice } from '@/lib/format'
+import { ClosureNotice } from './ClosureNotice'
 import { useServices } from './tenantApi'
 import { useCurrentTenant } from './tenantContext'
 import { TenantHeader } from './TenantHeader'
@@ -22,6 +23,7 @@ export default function TenantPage() {
   return (
     <div className="mx-auto flex min-h-screen max-w-3xl flex-col">
       <TenantHeader tenant={tenant} />
+      <ClosureNotice slug={tenant.slug} className="mx-5 mt-6 sm:mx-8" />
 
       <section className="flex flex-col gap-3 px-5 pt-8 pb-7 sm:px-8">
         <span className={eyebrow}>{t('bookOnline')}</span>

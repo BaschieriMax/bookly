@@ -1,4 +1,21 @@
 {
+  "closure": {
+    "closedVacation": "Chiuso per ferie fino a {{until}}",
+    "closedHoliday": "Chiuso per festività fino a {{until}}",
+    "closedOther": "Chiuso fino a {{until}}",
+    "closedTodayVacation": "Oggi chiuso per ferie",
+    "closedTodayHoliday": "Oggi chiuso per festività",
+    "closedTodayOther": "Oggi chiuso",
+    "reopens": "Riapriamo {{day}}: puoi già prenotare da quel giorno.",
+    "upcomingVacation": "Chiuso per ferie dal {{range}}",
+    "upcomingHoliday": "Chiuso per festività dal {{range}}",
+    "upcomingOther": "Chiuso dal {{range}}",
+    "upcomingDayVacation": "Chiuso per ferie {{day}}",
+    "upcomingDayHoliday": "Chiuso per festività {{day}}",
+    "upcomingDayOther": "Chiuso {{day}}",
+    "upcomingLead": "Prenota prima o dopo quei giorni.",
+    "upcomingDayLead": "Prenota un altro giorno."
+  },
   "bookOnline": "PRENOTA ONLINE",
   "heroTitle": "Prenota il tuo posto",
   "heroLead": "Scegli servizio, operatore e orario. Ti mandiamo la conferma via email.",

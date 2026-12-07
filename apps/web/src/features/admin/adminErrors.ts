@@ -14,6 +14,8 @@ const knownCodes = [
   'admin.not_started',
   'admin.in_past',
   'admin.outside_working_hours',
+  'admin.business_closed',
+  'admin.overlapping_closure',
   'admin.customer_required',
   'admin.customer_not_found',
   'booking.invalid_range',
