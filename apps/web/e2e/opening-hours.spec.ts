@@ -63,3 +63,44 @@ test("customers see today's opening hours and the whole week", async ({ page, br
   // as on the landing page: the check runs on Chromium and WebKit.
   if (browserName !== 'firefox') await expectAccessible(page)
 })
+
+test('a change of the opening hours goes to the staff the owner ticks (DEC-053)', async ({
+  page,
+  browserName,
+}) => {
+  const name = `Prova apertura ${browserName} ${Date.now() % 100_000}`
+  await login(page, demo.owner)
+  await page.goto('/admin/staff')
+  await page.getByRole('button', { name: 'Nuovo operatore' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Nuovo operatore' })
+  await dialog.getByLabel('Nome visibile ai clienti').fill(name)
+  await dialog.getByRole('button', { name: 'Salva' }).click()
+  await expect(dialog).toBeHidden()
+
+  await page.goto('/admin/impostazioni')
+  await page.getByRole('button', { name: 'Aggiungi fascia Domenica' }).click()
+  const group = page.getByRole('group', { name: 'Applica anche agli operatori' })
+  await expect(group.getByRole('checkbox', { name })).not.toBeChecked()
+  await group.getByRole('checkbox', { name }).check()
+  await expect(page.getByText("L'orario andrà anche a 1 operatore")).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('button', { name: 'Salva e applica' }).click()
+  await expect(page.getByText('Orario applicato a 1 operatore.')).toBeVisible()
+  await expect(group).toBeHidden()
+
+  await page.goto('/admin/orari')
+  await page.getByRole('combobox', { name: 'Operatore' }).click()
+  await page.getByRole('option', { name: new RegExp(name) }).click()
+  await expect(page.getByText("Uguale all'orario di apertura")).toBeVisible()
+  await expect(page.getByLabel('Domenica Dalle')).toHaveCount(1)
+
+  // The demo database is shared by the other specs: the opening hours go back and the staff member goes away.
+  await page.goto('/admin/impostazioni')
+  await page.getByRole('button', { name: /^Rimuovi fascia Domenica/ }).click()
+  await page.getByRole('button', { name: 'Salva modifiche' }).click()
+  await expect(page.getByText('Modifiche salvate.')).toBeVisible()
+  await page.goto('/admin/staff')
+  await page.getByRole('button', { name: `Elimina ${name}` }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Elimina' }).click()
+  await expect(page.getByRole('heading', { name })).toBeHidden()
+})

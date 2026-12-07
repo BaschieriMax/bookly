@@ -8,7 +8,8 @@ namespace Bookly.Api.Controllers;
 
 /// <summary>
 /// Weekly opening hours of the current tenant (DEC-051): readable by every member (staff copy
-/// them into their own hours), changed only by owners.
+/// them into their own hours), changed only by owners, who can also apply them to the staff
+/// members they tick (DEC-053).
 /// </summary>
 [ApiController]
 [Route("api/admin/opening-hours")]
@@ -23,6 +24,7 @@ public sealed class AdminOpeningHoursController(OpeningHoursService openingHours
     [Authorize(Policy = Policies.TenantOwner)]
     [ProducesResponseType<IReadOnlyList<WorkingIntervalDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
-    public async Task<IResult> Replace(SaveWorkingHoursRequest request, CancellationToken cancellationToken) =>
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IResult> Replace(SaveOpeningHoursRequest request, CancellationToken cancellationToken) =>
         (await openingHours.ReplaceAsync(request, cancellationToken)).ToResult();
 }

@@ -380,6 +380,76 @@ describe('SettingsPage', () => {
     expect(screen.queryByText('Modifiche non salvate')).not.toBeInTheDocument()
   })
 
+  it('applies the new opening hours to the ticked staff only (DEC-053)', async () => {
+    asOwner()
+    let body: unknown = null
+    server.use(
+      http.get('/api/admin/opening-hours', () =>
+        HttpResponse.json([{ dayOfWeek: 1, start: '09:00:00', end: '13:00:00' }]),
+      ),
+      http.get('/api/admin/staff', () =>
+        HttpResponse.json([
+          { ...adminStaff[0]!, id: 'staff-1', displayName: 'Luca' },
+          { ...adminStaff[0]!, id: 'staff-2', displayName: 'Marco', isActive: false },
+        ]),
+      ),
+      http.put('/api/admin/opening-hours', async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json((body as { intervals: unknown[] }).intervals)
+      }),
+    )
+    renderApp('/admin/impostazioni')
+
+    expect(await screen.findByRole('heading', { name: 'Orario di apertura' })).toBeInTheDocument()
+    // Nothing to apply until the opening hours change.
+    expect(screen.queryByRole('group', { name: 'Applica anche agli operatori' })).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Aggiungi fascia Sabato' }))
+    const group = await screen.findByRole('group', { name: 'Applica anche agli operatori' })
+    expect(group).toHaveAccessibleDescription(/Assenze e appuntamenti restano come sono/)
+    const all = within(group).getByRole('checkbox', { name: 'Tutti gli operatori' })
+    const luca = within(group).getByRole('checkbox', { name: 'Luca' })
+    const marco = within(group).getByRole('checkbox', { name: /^Marco/ })
+    expect(marco).toHaveAccessibleDescription('Non attivo')
+    expect(luca).not.toBeChecked()
+    expect(screen.getByRole('button', { name: 'Salva modifiche' })).toBeInTheDocument()
+
+    await userEvent.click(all)
+    expect(luca).toBeChecked()
+    expect(marco).toBeChecked()
+    await userEvent.click(marco)
+    expect(all).toBePartiallyChecked()
+    expect(screen.getByText("L'orario andrà anche a 1 operatore")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Salva e applica' }))
+
+    await expectToast('Modifiche salvate. Orario applicato a 1 operatore.')
+    expect(body).toEqual({
+      intervals: [
+        { dayOfWeek: 1, start: '09:00', end: '13:00' },
+        { dayOfWeek: 6, start: '09:00', end: '13:00' },
+      ],
+      applyToStaffIds: ['staff-1'],
+    })
+    expect(screen.queryByRole('group', { name: 'Applica anche agli operatori' })).toBeNull()
+  })
+
+  it('forgets the ticks when the opening hours change is discarded (DEC-053)', async () => {
+    asOwner()
+    renderApp('/admin/impostazioni')
+
+    await screen.findByRole('heading', { name: 'Orario di apertura' })
+    await userEvent.click(screen.getByRole('button', { name: 'Aggiungi fascia Domenica' }))
+    const group = await screen.findByRole('group', { name: 'Applica anche agli operatori' })
+    // With a single staff member there is no «Tutti gli operatori».
+    expect(within(group).queryByRole('checkbox', { name: 'Tutti gli operatori' })).toBeNull()
+    await userEvent.click(within(group).getByRole('checkbox', { name: 'Barbiere 1' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Annulla' }))
+    expect(screen.queryByRole('group', { name: 'Applica anche agli operatori' })).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Aggiungi fascia Domenica' }))
+    expect(screen.getByRole('checkbox', { name: 'Barbiere 1' })).not.toBeChecked()
+  })
+
   it('discards unsaved changes from the save bar (DEC-041)', async () => {
     asOwner()
     renderApp('/admin/impostazioni')

@@ -95,7 +95,7 @@ Competenze tecniche basse per clienti e titolari: la UX deve essere semplice e g
 | `/admin/servizi` | CRUD servizi | Owner |
 | `/admin/staff` | CRUD operatori e servizi offerti | Owner |
 | `/admin/orari` | Orari settimanali e assenze | Owner (lo Staff vede i propri) |
-| `/admin/impostazioni` | Dati dell'attività, orario di apertura (DEC-051), finestra di disdetta, intervallo degli slot, avvisi via email | Owner |
+| `/admin/impostazioni` | Dati dell'attività, orario di apertura (DEC-051) da applicare anche agli operatori spuntati (DEC-053), finestra di disdetta, intervallo degli slot, avvisi via email | Owner |
 | `/platform/tenant` | Elenco, creazione (con orario di apertura facoltativo) e sospensione tenant (annullamento degli appuntamenti futuri e stato degli avvisi), inviti | SuperAdmin |
 | `/privacy`, `/termini` | Documenti legali | Pubblica |
 

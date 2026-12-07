@@ -1761,3 +1761,45 @@ limita la qualità dei dati per Google (via, CAP e città separati sarebbero meg
 Status:
 Approved (Massimo, 7/12/2026: miglioramento 33)
 ```
+
+```text
+Decision:
+DEC-053 — Orario di apertura applicato agli operatori spuntati
+
+Context:
+Con DEC-051 cambiare l'orario di apertura non toccava gli operatori già presenti: per ognuno il
+titolare doveva aprire «Orari e assenze», premere «Usa l'orario di apertura» e salvare.
+Massimo ha chiesto (miglioramento 34) che, quando cambia l'orario di apertura, si possa
+applicarlo anche agli operatori che spunta. Ha scelto di procedere senza prototipo (7/12/2026).
+
+Decision:
+- PUT /api/admin/opening-hours accetta SaveOpeningHoursRequest: Intervals più
+  ApplyToStaffIds facoltativo (al massimo 200). Gli orari settimanali degli operatori indicati
+  vengono sostituiti con una copia della nuova settimana nella stessa transazione
+  dell'orario di apertura: o si salva tutto o niente. Assenze e appuntamenti non cambiano.
+- Un id che non è un operatore dell'attività (filtro del tenant) risponde 404
+  booking.staff_not_found e non salva niente. Id ripetuti contano una volta sola.
+- Impostazioni: sotto l'editor, solo mentre l'orario di apertura ha modifiche non salvate,
+  il riquadro «Applica anche agli operatori» (fieldset con spiegazione, «Tutti gli operatori»
+  a tre stati se gli operatori sono più di uno, operatori non attivi con «Non attivo»).
+  Nessuno spuntato di default: gli orari diversi possono essere voluti (un part-time).
+- Con qualcuno spuntato la barra dice «L'orario andrà anche a N operatori» e il pulsante
+  diventa «Salva e applica»; il toast «Orario applicato a N operatori». Annullare le
+  modifiche toglie anche le spunte.
+- Frontend: useSaveOpeningHours scrive in cache gli orari degli operatori spuntati e
+  invalida il calendario. La lista degli operatori non blocca la pagina: se non arriva, il
+  riquadro non compare.
+
+Alternatives:
+Spuntare in automatico gli operatori con gli orari uguali al vecchio orario di apertura
+(servirebbe un dato in più dall'API, possibile miglioramento); applicare sempre a tutti
+(cancellerebbe gli orari personalizzati); un dialog di conferma dopo il salvataggio (un passo
+in più, la scelta è già visibile nella barra).
+
+Consequences:
+La sostituzione non si può annullare dall'app: chi spunta un operatore per errore deve
+riscriverne gli orari in «Orari e assenze».
+
+Status:
+Approved (Massimo, 7/12/2026)
+```

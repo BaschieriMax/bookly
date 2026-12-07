@@ -141,16 +141,34 @@ export function useOpeningHours() {
   })
 }
 
+export interface SaveOpeningHoursInput {
+  intervals: WorkingInterval[]
+  /** Staff members whose weekly hours become a copy of the new opening hours (DEC-053). */
+  applyToStaffIds?: string[]
+}
+
 export function useSaveOpeningHours() {
   const tenantId = useTenantId()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (intervals: WorkingInterval[]) =>
-      (await apiClient.put<WorkingInterval[]>('/admin/opening-hours', { intervals })).data,
-    onSuccess: async (data) => {
+    mutationFn: async ({ intervals, applyToStaffIds = [] }: SaveOpeningHoursInput) =>
+      (
+        await apiClient.put<WorkingInterval[]>('/admin/opening-hours', {
+          intervals,
+          ...(applyToStaffIds.length > 0 && { applyToStaffIds }),
+        })
+      ).data,
+    onSuccess: async (data, { applyToStaffIds = [] }) => {
       queryClient.setQueryData(adminKeys.openingHours(tenantId), data)
-      // The public page shows them.
-      await queryClient.invalidateQueries({ queryKey: ['tenant'] })
+      for (const staffId of applyToStaffIds) {
+        queryClient.setQueryData(adminKeys.hours(tenantId, staffId), data)
+      }
+      // The public page shows them; the calendar draws the staff hours.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['tenant'] }),
+        applyToStaffIds.length > 0 &&
+          queryClient.invalidateQueries({ queryKey: [...adminKeys.all(tenantId), 'calendar'] }),
+      ])
     },
   })
 }

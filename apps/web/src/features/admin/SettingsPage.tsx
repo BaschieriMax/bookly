@@ -11,8 +11,10 @@ import { SaveBar } from '@/components/ui/SaveBar'
 import { Select } from '@/components/ui/Select'
 import { TextField } from '@/components/ui/TextField'
 import { TimeZoneField } from '@/components/ui/TimeZoneField'
-import type { TenantSettings, WorkingInterval } from '@/types/api'
+import type { AdminStaff, TenantSettings, WorkingInterval } from '@/types/api'
+import { ApplyHoursToStaff } from './ApplyHoursToStaff'
 import {
+  useAdminStaff,
   useOpeningHours,
   useSaveOpeningHours,
   useSaveTenantSettings,
@@ -52,9 +54,11 @@ type FormValues = z.infer<typeof schema>
 interface SettingsFormProps {
   settings: TenantSettings
   openingHours: WorkingInterval[]
+  /** Staff the new opening hours can be applied to (DEC-053); empty while loading or on error. */
+  staff: AdminStaff[]
 }
 
-function SettingsForm({ settings, openingHours }: SettingsFormProps) {
+function SettingsForm({ settings, openingHours, staff }: SettingsFormProps) {
   const { t } = useTranslation(['admin', 'common'])
   const save = useSaveTenantSettings()
   const saveHours = useSaveOpeningHours()
@@ -62,6 +66,9 @@ function SettingsForm({ settings, openingHours }: SettingsFormProps) {
   const [hours, setHours] = useState<EditableInterval[]>(() => toEditable(openingHours))
   const [savedHours, setSavedHours] = useState<EditableInterval[]>(() => toEditable(openingHours))
   const hoursDirty = weekSignature(hours) !== weekSignature(savedHours)
+  const [applyTo, setApplyTo] = useState<Set<string>>(() => new Set())
+  // Ticks count only while the opening hours have changed: undoing the change hides the list.
+  const applyToIds = hoursDirty ? staff.filter((s) => applyTo.has(s.id)).map((s) => s.id) : []
   const hoursInvalid = invalidDays(hours).size > 0
   const saving = save.isPending || saveHours.isPending
   const {
@@ -88,10 +95,15 @@ function SettingsForm({ settings, openingHours }: SettingsFormProps) {
         reset({ ...saved, phone: saved.phone ?? '', address: saved.address ?? '' })
       }
       if (hoursDirty) {
-        await saveHours.mutateAsync(toIntervals(hours))
+        await saveHours.mutateAsync({ intervals: toIntervals(hours), applyToStaffIds: applyToIds })
         setSavedHours(hours)
+        setApplyTo(new Set())
       }
-      toast.success(t('saved'))
+      toast.success(
+        applyToIds.length > 0
+          ? t('settings.applyTo.saved', { count: applyToIds.length })
+          : t('saved'),
+      )
     } catch (error) {
       toast.error(adminErrorMessage(t, error))
     }
@@ -136,6 +148,9 @@ function SettingsForm({ settings, openingHours }: SettingsFormProps) {
       <Panel title={t('settings.openingHours')}>
         <p className="-mt-2 text-sm text-muted">{t('settings.openingHoursHint')}</p>
         <WeeklyHoursFields intervals={hours} onChange={setHours} />
+        {hoursDirty && staff.length > 0 && (
+          <ApplyHoursToStaff staff={staff} selected={applyTo} onChange={setApplyTo} />
+        )}
       </Panel>
 
       <Panel title={t('settings.rules')}>
@@ -202,12 +217,18 @@ function SettingsForm({ settings, openingHours }: SettingsFormProps) {
 
       <SaveBar
         visible={isDirty || hoursDirty || saving}
-        saveLabel={t('actions.saveChanges')}
+        saveLabel={applyToIds.length > 0 ? t('settings.applyTo.save') : t('actions.saveChanges')}
+        message={
+          applyToIds.length > 0
+            ? t('settings.applyTo.pending', { count: applyToIds.length })
+            : undefined
+        }
         saving={saving}
         saveDisabled={hoursInvalid}
         onDiscard={() => {
           reset()
           setHours(savedHours)
+          setApplyTo(new Set())
         }}
       />
     </form>
@@ -218,6 +239,8 @@ export default function SettingsPage() {
   const { t } = useTranslation(['admin', 'common'])
   const { data: settings, isPending, error } = useTenantSettings()
   const opening = useOpeningHours()
+  // Not awaited: without the staff list the page still works, only the ticks are missing.
+  const { data: staff = [] } = useAdminStaff()
 
   return (
     <section className="flex flex-col gap-6">
@@ -241,7 +264,7 @@ export default function SettingsPage() {
       />
       <QueryState isPending={isPending || opening.isPending} error={error ?? opening.error}>
         {settings && opening.data && (
-          <SettingsForm settings={settings} openingHours={opening.data} />
+          <SettingsForm settings={settings} openingHours={opening.data} staff={staff} />
         )}
       </QueryState>
     </section>

@@ -174,7 +174,18 @@
     "publicLink": "Pagina pubblica",
     "business": "Attività",
     "openingHours": "Orario di apertura",
-    "openingHoursHint": "I nuovi operatori partono con questo orario e i clienti lo vedono sulla tua pagina. Cambiarlo non tocca gli orari degli operatori che hai già: per loro c'è «Usa l'orario di apertura» in Orari e assenze.",
+    "openingHoursHint": "I nuovi operatori partono con questo orario e i clienti lo vedono sulla tua pagina. Quando lo cambi puoi darlo anche agli operatori che hai già: li spunti qui sotto prima di salvare.",
+    "applyTo": {
+      "legend": "Applica anche agli operatori",
+      "hint": "Chi spunti avrà da ora questo orario al posto del suo. Assenze e appuntamenti restano come sono.",
+      "all": "Tutti gli operatori",
+      "inactive": "Non attivo",
+      "save": "Salva e applica",
+      "pending_one": "L'orario andrà anche a {{count}} operatore",
+      "pending_other": "L'orario andrà anche a {{count}} operatori",
+      "saved_one": "Modifiche salvate. Orario applicato a {{count}} operatore.",
+      "saved_other": "Modifiche salvate. Orario applicato a {{count}} operatori."
+    },
     "rules": "Regole di prenotazione",
     "fields": {
       "name": "Nome dell'attività",

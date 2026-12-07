@@ -788,9 +788,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["SaveWorkingHoursRequest"];
-                    "text/json": components["schemas"]["SaveWorkingHoursRequest"];
-                    "application/*+json": components["schemas"]["SaveWorkingHoursRequest"];
+                    "application/json": components["schemas"]["SaveOpeningHoursRequest"];
+                    "text/json": components["schemas"]["SaveOpeningHoursRequest"];
+                    "application/*+json": components["schemas"]["SaveOpeningHoursRequest"];
                 };
             };
             responses: {
@@ -805,6 +805,15 @@ export interface paths {
                 };
                 /** @description Bad Request */
                 400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -3739,6 +3748,10 @@ export interface components {
              * @default 0
              */
             addressBookEntriesAnonymized: number;
+        };
+        SaveOpeningHoursRequest: {
+            intervals: components["schemas"]["WorkingIntervalDto"][];
+            applyToStaffIds?: null | string[];
         };
         SaveServiceRequest: {
             name: string;
