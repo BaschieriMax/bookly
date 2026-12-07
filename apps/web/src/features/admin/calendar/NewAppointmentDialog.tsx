@@ -327,6 +327,7 @@ export function NewAppointmentDialog({ start, timeZone, onClose }: NewAppointmen
                 today={today}
                 hours={hours}
                 staffId={staff?.id ?? ''}
+                serviceId={service?.id ?? null}
                 onPick={(key) => {
                   setDate(key)
                   resetConfirmation()

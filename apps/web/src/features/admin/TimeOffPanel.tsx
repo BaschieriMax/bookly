@@ -11,8 +11,10 @@ import { DateField } from '@/components/ui/DateField'
 import { Dialog } from '@/components/ui/Dialog'
 import { PageSpinner } from '@/components/ui/PageSpinner'
 import { TextField } from '@/components/ui/TextField'
+import { monthRange } from '@/components/ui/dayMarks'
 import { daysBetween } from './calendar/calendarModel'
-import { dateKey, shortDateOfKey } from '@/lib/format'
+import { absenceMarks, useDayStatuses } from './calendar/dayStatusApi'
+import { capitalize, dateKey, fromDateKey, shortDateOfKey } from '@/lib/format'
 import type { TimeOff } from '@/types/api'
 import { useAddTimeOff, useDeleteTimeOff, useTimeOff } from './adminApi'
 import { adminErrorMessage } from './adminErrors'
@@ -43,6 +45,17 @@ const schema = z
 
 type FormValues = z.infer<typeof schema>
 
+/**
+ * Days off, closures and absences already taken by the staff member, for the month a date
+ * field shows (DEC-056): the owner sees where the person is already not working.
+ */
+function useAbsenceMarks(staffId: string, initial: string) {
+  const { t } = useTranslation('admin')
+  const [month, setMonth] = useState(() => fromDateKey(initial))
+  const days = useDayStatuses({ ...monthRange(month), staffId })
+  return { marks: absenceMarks(days.data?.days, t), onMonthChange: setMonth }
+}
+
 function AddTimeOffDialog({ staffId, onClose }: { staffId: string; onClose: () => void }) {
   const { t } = useTranslation(['admin', 'common'])
   const add = useAddTimeOff(staffId)
@@ -68,6 +81,12 @@ function AddTimeOffDialog({ staffId, onClose }: { staffId: string; onClose: () =
   const wholeDays = useWatch({ control, name: 'wholeDays' })
   const startDate = useWatch({ control, name: 'startDate' })
   const message = (key: string | undefined) => validationMessage(t, key)
+  const startMarks = useAbsenceMarks(staffId, today)
+  const endMarks = useAbsenceMarks(staffId, today)
+  const legend = [
+    { kind: 'closed' as const, label: t('dayMarks.absence.legendOff') },
+    { kind: 'absent' as const, label: t('dayMarks.absence.legendAbsent') },
+  ]
   const formId = 'time-off-form'
 
   const onSubmit = handleSubmit(async (values) => {
@@ -120,6 +139,13 @@ function AddTimeOffDialog({ staffId, onClose }: { staffId: string; onClose: () =
                 label={t('schedule.startDate')}
                 value={field.value}
                 today={today}
+                {...startMarks}
+                legend={legend}
+                footerNote={
+                  startMarks.marks[field.value]
+                    ? capitalize(startMarks.marks[field.value]!.label)
+                    : undefined
+                }
                 error={message(errors.startDate?.message)}
                 onValueChange={(value) => {
                   field.onChange(value)
@@ -138,6 +164,8 @@ function AddTimeOffDialog({ staffId, onClose }: { staffId: string; onClose: () =
                 value={field.value}
                 today={today}
                 min={startDate}
+                {...endMarks}
+                legend={legend}
                 band={startDate && field.value ? { from: startDate, to: field.value } : undefined}
                 footerNote={
                   startDate && field.value >= startDate

@@ -1710,8 +1710,56 @@ Un'assenza per ogni operatore (lungo, e la pagina pubblica non lo sa); chiusure 
 nei giorni chiusi (irreversibile, manda email: deve deciderlo il titolare).
 
 Consequences:
-Nuova tabella TenantClosures. Il calendario a comparsa di «Sposta» e «Nuovo appuntamento» non
-segna ancora i giorni chiusi (miglioramento 31): mostra solo nessun orario libero.
+Nuova tabella TenantClosures. I giorni chiusi nei calendari a comparsa e nelle strisce dei
+giorni sono arrivati con DEC-056.
+
+Status:
+Approved (Massimo, 7/12/2026)
+```
+
+```text
+Decision:
+DEC-056 — Giorni chiusi e pieni segnati nei calendari
+
+Context:
+Nei calendari a comparsa (DEC-050) e nelle strisce dei giorni di «Sposta» e «Nuovo
+appuntamento» non si vedeva dove c'era posto: la prenotazione disattivava insieme giorni chiusi
+e giorni pieni, il calendario dell'area attività non segnava niente. Miglioramento 31; Massimo
+ha approvato il prototipo «Turnora – Giorni chiusi e pieni nel calendario» (7/12/2026).
+(DEC-055 è riservato alle aperture straordinarie, in lavorazione in parallelo.)
+
+Decision:
+- AvailabilityService.ComputeAsync calcola per ogni giorno, oltre agli slot, uno stato:
+  Free, Full (si lavora ma nessun orario libero), Closed (chiusura dell'attività, DEC-054),
+  Off (nessuno degli operatori considerati lavora quel giorno della settimana), Absent (chi
+  lavora è in assenza per tutte le sue fasce). Le regole (fuso, operatori, durata, intervallo,
+  preavviso, orizzonte, appuntamento da ignorare) stanno in SlotRules.
+- Pubblico: PublicDayDto.Status con Free / Full / Closed (Off e Absent diventano Closed: al
+  cliente non serve sapere perché nessuno lavora). Available resta.
+- Area attività: GET /api/admin/availability/days (from, to fino a 62 giorni, staffId,
+  serviceId, ignoreAppointmentId), TenantMember; il titolare vede tutti, un operatore sé
+  stesso. Stesse regole degli orari liberi del browser: passi di 15 minuti, nessun preavviso né
+  orizzonte, solo orari non ancora passati. Senza servizio «pieno» vuol dire che non entra
+  nemmeno il servizio attivo più corto; con ignoreAppointmentId vale la durata
+  dell'appuntamento da spostare, che non occupa il suo giorno. Prima di oggi: Past.
+- UI: MonthCalendar accetta marks (chiuso barrato, pieno con un puntino arancio, già assente
+  su fascia ambra) e aggiunge la spiegazione al nome accessibile del giorno («martedì 24
+  dicembre 2026, chiuso · Natale»); DayMarksLegend sotto il calendario.
+  - Calendario, «Vai a una data»: giorni chiusi e pieni del mese mostrato (filtro operatore
+    compreso), tutti sceglibili; sotto, cosa ha il giorno mostrato.
+  - «Sposta» e «Nuovo appuntamento»: nella striscia «chiuso» (non sceglibile) o «pieno»
+    (sceglibile, l'elenco degli orari spiega).
+  - Assenze: riposo dell'operatore e chiusure barrati, assenze già prese su fascia ambra;
+    «pieno» non conta.
+  - Prenotazione online: chiuso barrato e pieno col puntino, entrambi non sceglibili.
+
+Alternatives:
+Calcolo nel browser dai dati del calendario (servirebbe caricare un mese di appuntamenti per
+ogni striscia); un endpoint per ogni schermata; segnare solo i giorni chiusi.
+
+Consequences:
+Una richiesta in più quando si apre un calendario o una striscia (fino a 31 o 14 giorni). Lo
+stato è sotto la chiave del calendario: nuovi appuntamenti, chiusure e assenze lo aggiornano.
 
 Status:
 Approved (Massimo, 7/12/2026)

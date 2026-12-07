@@ -75,5 +75,11 @@
     "slotTaken": "Questo orario è appena stato prenotato. Scegline un altro.",
     "notFound": "Attività non trovata.",
     "notFoundText": "Il link potrebbe essere errato o l'attività non è più attiva."
+  },
+  "dayMarks": {
+    "closed": "chiuso",
+    "full": "tutto prenotato",
+    "legendClosed": "Chiuso",
+    "legendFull": "Tutto prenotato"
   }
 }
