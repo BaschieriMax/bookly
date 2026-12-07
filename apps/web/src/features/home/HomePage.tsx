@@ -188,9 +188,9 @@ export default function HomePage() {
         <h2 id="domande-title" className={sectionTitle}>
           {t('faq.title')}
         </h2>
-        <div className="flex flex-col border-t border-border">
+        <div className="flex flex-col divide-y divide-border">
           {faqs.map((faq) => (
-            <details key={faq.q} className="group border-b border-border">
+            <details key={faq.q} className="group">
               <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-2 text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
                 {faq.q}
                 <ChevronDown

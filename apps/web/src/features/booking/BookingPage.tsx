@@ -152,13 +152,13 @@ function ServiceStep({
   return (
     <section className={`flex flex-col gap-2 px-5 py-6 sm:px-8 ${className}`}>
       <h1 className="mb-2 font-tenant-heading text-4xl leading-tight">{t('chooseService')}</h1>
-      <ul className="flex animate-stagger flex-col">
+      <ul className="flex animate-stagger flex-col divide-y divide-border">
         {services.map((service) => (
           <li key={service.id}>
             <button
               type="button"
               onClick={() => onPick(service.id)}
-              className="flex min-h-11 w-full items-center gap-3 border-b border-border py-4 text-left"
+              className="flex min-h-11 w-full items-center gap-3 py-4 text-left"
             >
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-lg font-semibold">{service.name}</span>
@@ -452,17 +452,14 @@ function ConfirmStep({
     <>
       <div className={`flex flex-1 flex-col gap-5 px-5 pt-5 pb-36 sm:px-8 ${className}`}>
         <span className={sectionLabel}>{t('summary')}</span>
-        <dl className="flex flex-col rounded-card border border-border bg-surface px-4 py-1">
+        <dl className="flex flex-col divide-y divide-border rounded-card border border-border bg-surface px-4 py-1">
           {[
             [t('service'), `${service.name} · ${formatDuration(service.durationMinutes)}`],
             [t('when'), `${longDate(start, tenant.timeZone)}, ${timeOf(start)} – ${end}`],
             [t('staffLabel'), staffName],
             [t('price'), price ? `${price} · ${t('payInStore')}` : t('priceOnRequest')],
           ].map(([label, value]) => (
-            <div
-              key={label}
-              className="flex justify-between gap-3 border-b border-border py-3 last:border-b-0"
-            >
+            <div key={label} className="flex justify-between gap-3 py-3">
               <dt className="text-muted">{label}</dt>
               <dd className="text-right font-semibold first-letter:uppercase">{value}</dd>
             </div>
