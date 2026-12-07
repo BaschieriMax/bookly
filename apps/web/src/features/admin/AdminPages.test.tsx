@@ -240,6 +240,43 @@ describe('SchedulePage', () => {
     expect(screen.getByText('Modifiche non salvate')).toBeInTheDocument()
   })
 
+  it('shows days off, closures and absences already taken in the absence dates (DEC-056)', async () => {
+    asOwner()
+    let asked = ''
+    server.use(
+      http.get('/api/admin/availability/days', ({ request }) => {
+        asked = new URL(request.url).search
+        return HttpResponse.json({
+          today: '2027-03-01',
+          days: [
+            { date: '2027-03-07', status: 'Off', closureKind: null, closureLabel: null },
+            { date: '2027-03-09', status: 'Absent', closureKind: null, closureLabel: null },
+            { date: '2027-03-10', status: 'Closed', closureKind: 'Vacation', closureLabel: null },
+            { date: '2027-03-11', status: 'Full', closureKind: null, closureLabel: null },
+          ],
+        })
+      }),
+    )
+    renderApp('/admin/orari')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Aggiungi assenza' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Aggiungi assenza' })
+    await pickDate(within(dialog).getByRole('button', { name: /^Dal giorno/ }), '2027-03-09')
+    await userEvent.click(within(dialog).getByRole('button', { name: /^Dal giorno/ }))
+
+    expect(
+      await screen.findByRole('button', { name: /domenica 7 marzo 2027, riposo/i }),
+    ).toBeEnabled()
+    expect(screen.getByRole('button', { name: /martedì 9 marzo 2027.*già assente/i })).toBeEnabled()
+    expect(
+      screen.getByRole('button', { name: /mercoledì 10 marzo 2027, attività chiusa · Ferie/i }),
+    ).toBeEnabled()
+    // A full day does not matter for an absence.
+    expect(screen.getByRole('button', { name: /^giovedì 11 marzo 2027$/i })).toBeEnabled()
+    expect(screen.getByText('Già assente', { selector: 'span' })).toBeInTheDocument()
+    expect(asked).toContain('staffId=')
+  })
+
   it('adds whole-day time off and warns about conflicting appointments', async () => {
     asOwner()
     let body: unknown = null

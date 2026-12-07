@@ -206,6 +206,7 @@ export default function CalendarPage() {
           onMove={(direction) => update({ [DATE_PARAM]: addDays(date, direction * step) })}
           onToday={() => update({ [DATE_PARAM]: today })}
           onPick={(picked) => KEY.test(picked) && update({ [DATE_PARAM]: picked })}
+          staffId={staffId}
         />
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center xl:gap-2">
           <ViewSwitch

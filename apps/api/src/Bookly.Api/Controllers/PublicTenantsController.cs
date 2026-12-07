@@ -245,8 +245,16 @@ public sealed class PublicTenantsController(
 
         Response.Headers.CacheControl = "no-store";
         var days = await availability.GetDaysAsync(tenant!, service!, staffId, from, to, cancellationToken);
-        return Ok(new PublicDaysDto(tenant!.TimeZone, [.. days.Select(d => new PublicDayDto(d.Date, d.HasSlots))]));
+        return Ok(new PublicDaysDto(tenant!.TimeZone, [.. days.Select(d => new PublicDayDto(d.Date, d.HasSlots, PublicStatus(d.Status)))]));
     }
+
+    /// <summary>Customers only need to know whether a day is full or closed, not why nobody works.</summary>
+    private static string PublicStatus(DayStatus status) => status switch
+    {
+        DayStatus.Free => "Free",
+        DayStatus.Full => "Full",
+        _ => "Closed",
+    };
 
     private async Task<(Tenant? Tenant, Service? Service, IActionResult? Error)> ResolveServiceAsync(
         string slug, Guid serviceId, Guid? staffId, CancellationToken cancellationToken)

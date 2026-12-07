@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
+using Sentry;
 
 namespace Bookly.Api.Controllers;
 
@@ -65,6 +66,29 @@ public sealed class JobsController(
         return Results.Ok(result);
     }
 
+    /// <summary>
+    /// Deliberate error to check that Sentry receives the API's errors (DEC-031, docs/deploy.md §9):
+    /// called by hand from the "Monitoring test" workflow. 409 while no DSN is configured, so a
+    /// missing variable is not mistaken for a working setup.
+    /// </summary>
+    [HttpPost("monitoring-test")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
+    public IResult MonitoringTest()
+    {
+        if (Authorize() is { } denied)
+        {
+            return denied;
+        }
+
+        if (!SentrySdk.IsEnabled)
+        {
+            return ApiProblems.Create(StatusCodes.Status409Conflict, ErrorCodes.MonitoringDisabled, "Sentry is not configured (Sentry__Dsn).");
+        }
+
+        throw new MonitoringTestException();
+    }
 
     /// <summary>Null when the secret matches; 404 when jobs are disabled, 401 otherwise.</summary>
     private IResult? Authorize()
@@ -81,3 +105,7 @@ public sealed class JobsController(
             : ApiProblems.Create(StatusCodes.Status401Unauthorized, ErrorCodes.InvalidToken, "Invalid job secret.");
     }
 }
+
+/// <summary>Thrown on purpose by <see cref="JobsController.MonitoringTest"/>: an issue with this name in Sentry is the test.</summary>
+public sealed class MonitoringTestException()
+    : Exception("Errore di prova del monitoraggio: se compare in Sentry, l'API invia gli errori.");

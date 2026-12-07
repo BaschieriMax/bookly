@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { addDays, capitalize, fromDateKey, longDate, weekdayShortOfKey } from '@/lib/format'
 import type { CalendarHours } from '@/types/api'
+import { bookingMarks, useDayStatuses } from './dayStatusApi'
 import { AFTERNOON_FROM, STRIP_DAYS, stripStartFor, worksOn } from './moveModel'
 import { toTime } from './newAppointmentModel'
 
@@ -33,14 +34,35 @@ interface DayStripProps {
   /** Weekly hours: days the staff member does not work are crossed out. */
   hours: readonly CalendarHours[]
   staffId: string
+  /** Length of the free times looked for (DEC-056): the service's, or the moved appointment's. */
+  serviceId?: string | null
+  /** The appointment being moved: it does not fill its own day. */
+  ignoreAppointmentId?: string | null
   onPick: (date: string) => void
 }
 
-/** Two weeks from today, scrollable on phones and a 7-column grid from 768 px. */
-export function DayStrip({ headingId, date, today, hours, staffId, onPick }: DayStripProps) {
+/**
+ * Two weeks from today, scrollable on phones and a 7-column grid from 768 px. Closed days
+ * (closure, day off, away all day) cannot be chosen; full days can, and say so (DEC-056).
+ */
+export function DayStrip({
+  headingId,
+  date,
+  today,
+  hours,
+  staffId,
+  serviceId,
+  ignoreAppointmentId,
+  onPick,
+}: DayStripProps) {
   const { t } = useTranslation('admin')
   const [stripStart, setStripStart] = useState(() => stripStartFor(date, today))
   const days = Array.from({ length: STRIP_DAYS }, (_, i) => addDays(stripStart, i))
+  const statuses = useDayStatuses(
+    { from: days[0]!, to: days.at(-1)!, staffId, serviceId, ignoreAppointmentId },
+    staffId !== '',
+  )
+  const marks = bookingMarks(statuses.data?.days, t, true)
 
   // Phones scroll the strip: bring the chosen day into view when it opens.
   const selectedDayRef = useRef<HTMLButtonElement>(null)
@@ -80,7 +102,14 @@ export function DayStrip({ headingId, date, today, hours, staffId, onPick }: Day
       </div>
       <div className="-mx-6 flex gap-1.5 overflow-x-auto px-6 pt-0.5 pb-1 md:mx-0 md:grid md:grid-cols-7 md:overflow-visible md:px-0">
         {days.map((key) => {
-          const closed = hours.length > 0 && !worksOn(hours, staffId, key)
+          // Until a day's status arrives, the weekly hours already tell the days off.
+          const mark = marks[key]
+          const known = statuses.data?.days.some((d) => d.date === key) ?? false
+          const closed = known
+            ? mark?.kind === 'closed'
+            : hours.length > 0 && !worksOn(hours, staffId, key)
+          const full = mark?.kind === 'full'
+          const tag = closed ? t('calendar.picker.closed') : full ? t('dayMarks.full') : null
           const selected = key === date
           return (
             <button
@@ -90,7 +119,7 @@ export function DayStrip({ headingId, date, today, hours, staffId, onPick }: Day
               disabled={closed}
               aria-pressed={selected}
               onClick={() => onPick(key)}
-              className={`flex h-16 w-13 shrink-0 flex-col items-center justify-center gap-0.5 rounded-card md:h-14 md:w-auto ${choiceChip}`}
+              className={`flex h-17 w-13 shrink-0 flex-col items-center justify-center rounded-card md:h-16 md:w-auto ${choiceChip}`}
             >
               {/* Named by its visible text plus the month: "mar 16 febbraio, chiuso". The
                   spaces are text nodes of their own, or the name would read "mar16". */}
@@ -102,7 +131,16 @@ export function DayStrip({ headingId, date, today, hours, staffId, onPick }: Day
               </span>{' '}
               <span className="sr-only">
                 {monthOf(key)}
-                {closed && `, ${t('calendar.picker.closed')}`}
+                {tag && ','}
+              </span>
+              {/* The tag line is kept empty, so every chip has the same height. */}
+              {tag ? ' ' : null}
+              <span
+                className={`min-h-3 text-[11px] leading-3 font-semibold ${
+                  selected ? 'text-primary-fg' : closed ? 'text-muted' : 'text-warning'
+                }`}
+              >
+                {tag}
               </span>
             </button>
           )

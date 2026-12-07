@@ -344,6 +344,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/availability/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                    staffId?: string;
+                    serviceId?: string;
+                    ignoreAppointmentId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DayStatusesDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/closures": {
         parameters: {
             query?: never;
@@ -2291,6 +2350,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/jobs/monitoring-test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/profile": {
         parameters: {
             query?: never;
@@ -3674,6 +3786,18 @@ export interface components {
             memberships: components["schemas"]["ExportMembershipDto"][];
             appointments: components["schemas"]["ExportAppointmentDto"][];
         };
+        DayStatusDto: {
+            /** Format: date */
+            date: string;
+            status: string;
+            closureKind: null | string;
+            closureLabel: null | string;
+        };
+        DayStatusesDto: {
+            /** Format: date */
+            today: string;
+            days: components["schemas"]["DayStatusDto"][];
+        };
         DeleteAccountRequest: {
             password: string;
         };
@@ -3895,6 +4019,7 @@ export interface components {
             /** Format: date */
             date: string;
             available: boolean;
+            status: string;
         };
         PublicDaysDto: {
             timeZone: string;

@@ -308,10 +308,41 @@ La CSP consente già `https://api.web3forms.com` in `connect-src`: non serve
 `Security__ExtraConnectSources` per il modulo.
 
 ### Error tracking (facoltativo, DEC-031)
-Crea un progetto su Sentry (regione EU) e imposta su Render `Sentry__Dsn`, `Sentry__Environment=production`,
-`Security__ExtraConnectSources__0=https://o<id>.ingest.de.sentry.io` e, per il frontend,
-`VITE_SENTRY_DSN`: Render passa le variabili d'ambiente al build Docker come build arg, serve un
-rebuild.
+Gli errori dell'API e del browser vanno su Sentry senza dati personali (niente utente, cookie,
+header né query string). Senza le variabili il monitoraggio è spento.
+
+**1. Sentry**
+1. Registrati su <https://sentry.io/signup/> scegliendo come **Data Storage Location** l'**EU**
+   (Germania): non si cambia dopo. Il piano gratuito *Developer* basta.
+2. **Projects → Create Project**: piattaforma **ASP.NET Core**, nome `turnora`, lascia attivo
+   l'avviso via email sui nuovi problemi. Un solo progetto per API e browser: gli eventi si
+   distinguono dall'SDK.
+3. **Settings → Projects → turnora → Client Keys (DSN)**: copia il DSN, del tipo
+   `https://<chiave>@o<id>.ingest.de.sentry.io/<progetto>`. Non è un segreto (finisce nel
+   JavaScript del sito), ma tienilo comunque solo su Render.
+
+**2. Render** (servizio → **Environment**)
+
+| Variabile | Valore |
+|---|---|
+| `Sentry__Dsn` | il DSN |
+| `Sentry__Environment` | `production` |
+| `Security__ExtraConnectSources__0` | `https://o<id>.ingest.de.sentry.io`: la parte del DSN tra `@` e il primo `/`, con `https://` davanti e senza `/` finale |
+| `VITE_SENTRY_DSN` | lo stesso DSN |
+
+`VITE_SENTRY_DSN` è un build arg Docker: salva con **Save, rebuild, and deploy** (un semplice
+riavvio non basta). Senza `Security__ExtraConnectSources__0` la CSP blocca l'invio dal browser
+(errore «violates the following Content Security Policy directive» nella console).
+
+**3. Verifica**
+- **API**: GitHub → **Actions → Monitoring test → Run workflow**. Il job chiama
+  `POST /api/jobs/monitoring-test` (con `BOOKLY_JOB_SECRET`), che risponde 500 apposta; in Sentry →
+  **Issues** compare `MonitoringTestException` con ambiente `production`. Se il job dice
+  «Sentry is off», `Sentry__Dsn` manca o il deploy non è ancora ripartito.
+- **Browser**: apri il sito, DevTools → **Console** e scrivi
+  `setTimeout(() => { throw new Error('Prova Sentry dal browser') })`. Nella scheda **Network**
+  parte una richiesta `envelope` verso `ingest.de.sentry.io` e in Sentry compare l'errore.
+- Poi segna entrambi i problemi come **Resolved**.
 
 ## 10. Problemi frequenti
 

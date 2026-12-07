@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { authKeys } from '@/features/auth/authApi'
+import { calendarKeys } from './calendar/calendarApi'
 import { apiClient } from '@/services/apiClient'
 import { createHomeScreenIcon } from '@/lib/homeScreenIcon'
 import { useActiveTenantStore } from '@/stores/activeTenantStore'
@@ -189,7 +190,11 @@ export function useAddTimeOff(staffId: string) {
     mutationFn: async (body: CreateTimeOffRequest) =>
       (await apiClient.post<CreatedTimeOff>(`/admin/staff/${staffId}/time-off`, body)).data,
     onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: adminKeys.timeOff(tenantId, staffId) }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: adminKeys.timeOff(tenantId, staffId) }),
+        // Absences change the calendar and its closed days (DEC-056).
+        queryClient.invalidateQueries({ queryKey: calendarKeys.all(tenantId) }),
+      ]),
   })
 }
 
@@ -201,7 +206,11 @@ export function useDeleteTimeOff(staffId: string) {
       await apiClient.delete(`/admin/staff/${staffId}/time-off/${id}`)
     },
     onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: adminKeys.timeOff(tenantId, staffId) }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: adminKeys.timeOff(tenantId, staffId) }),
+        // Absences change the calendar and its closed days (DEC-056).
+        queryClient.invalidateQueries({ queryKey: calendarKeys.all(tenantId) }),
+      ]),
   })
 }
 

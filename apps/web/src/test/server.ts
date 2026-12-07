@@ -246,6 +246,10 @@ export const handlers = [
   http.get('/api/admin/opening-hours', () => HttpResponse.json(adminOpeningHours)),
   http.get('/api/admin/staff/:id/time-off', () => HttpResponse.json(adminTimeOff)),
   http.get('/api/admin/closures', () => HttpResponse.json([])),
+  // Day statuses of the date pickers (DEC-056): by default nothing is marked.
+  http.get('/api/admin/availability/days', () =>
+    HttpResponse.json({ today: '2026-08-01', days: [] }),
+  ),
   http.get('/api/admin/settings', () => HttpResponse.json(adminSettings)),
   http.get('/api/admin/brand', () => HttpResponse.json(adminBrand)),
   http.get('/api/public/tenants/barberia-demo', () => HttpResponse.json(demoTenant)),
@@ -256,7 +260,10 @@ export const handlers = [
   http.get('/api/public/tenants/barberia-demo/availability/days', ({ request }) => {
     const url = new URL(request.url)
     const from = url.searchParams.get('from')!
-    return HttpResponse.json({ timeZone: 'Europe/Rome', days: [{ date: from, available: true }] })
+    return HttpResponse.json({
+      timeZone: 'Europe/Rome',
+      days: [{ date: from, available: true, status: 'Free' }],
+    })
   }),
   http.get('/api/public/tenants/barberia-demo/availability', ({ request }) => {
     const date = new URL(request.url).searchParams.get('date')!

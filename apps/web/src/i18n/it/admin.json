@@ -511,5 +511,23 @@
     "erased": "Dati del cliente cancellati.",
     "erasedWithCancellations_one": "Dati del cliente cancellati e annullato {{count}} appuntamento futuro.",
     "erasedWithCancellations_other": "Dati del cliente cancellati e annullati {{count}} appuntamenti futuri."
+  },
+  "dayMarks": {
+    "closed": "chiuso",
+    "closedFor": "chiuso · {{name}}",
+    "nobody": "chiuso, nessuno lavora",
+    "staffOff": "non lavora",
+    "absent": "assente",
+    "full": "pieno",
+    "legendFull": "Pieno",
+    "legendClosed": "Chiuso",
+    "absence": {
+      "closed": "attività chiusa",
+      "closedFor": "attività chiusa · {{name}}",
+      "off": "riposo",
+      "absent": "già assente",
+      "legendOff": "Riposo o attività chiusa",
+      "legendAbsent": "Già assente"
+    }
   }
 }

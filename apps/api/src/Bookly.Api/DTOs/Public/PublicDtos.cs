@@ -48,7 +48,11 @@ public sealed record PublicSlotDto(DateTimeOffset Start);
 
 public sealed record PublicAvailabilityDto(DateOnly Date, string TimeZone, IReadOnlyList<PublicSlotDto> Slots);
 
-public sealed record PublicDayDto(DateOnly Date, bool Available);
+/// <summary>
+/// Status (DEC-056): "Free", "Full" (every time taken) or "Closed" (business closure, or nobody
+/// works that day). The calendar of the booking page marks full and closed days differently.
+/// </summary>
+public sealed record PublicDayDto(DateOnly Date, bool Available, string Status);
 
 public sealed record PublicDaysDto(string TimeZone, IReadOnlyList<PublicDayDto> Days);
 

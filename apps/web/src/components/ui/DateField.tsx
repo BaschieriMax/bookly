@@ -3,6 +3,8 @@ import { CalendarDays, ChevronDown } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { dateKey, fromDateKey } from '@/lib/format'
+import type { DayMarkKind, DayMarks } from './dayMarks'
+import { DayMarksLegend } from './DayMarksLegend'
 import { fieldClass, fieldLabelClass } from './fieldStyles'
 import { LazyMonthCalendar } from './LazyMonthCalendar'
 import { usePortalContainer } from './portalContainer'
@@ -22,6 +24,12 @@ interface DateFieldProps {
   placeholder?: string
   /** Shown next to «Oggi» under the calendar ("6 giorni"). */
   footerNote?: string
+  /** Closed, full or absent days (DEC-056). */
+  marks?: DayMarks
+  /** Key under the calendar for the marks. */
+  legend?: readonly { kind: DayMarkKind; label: string }[]
+  /** Month shown by the open calendar: the caller loads its marks. */
+  onMonthChange?: (month: Date) => void
   hint?: string
   error?: string
   hideLabel?: boolean
@@ -54,6 +62,9 @@ export function DateField({
   today,
   placeholder,
   footerNote,
+  marks,
+  legend,
+  onMonthChange,
   hint,
   error,
   hideLabel,
@@ -67,6 +78,7 @@ export function DateField({
   const valueId = `${triggerId}-value`
   const describedBy = error ? `${triggerId}-error` : hint ? `${triggerId}-hint` : undefined
   const [open, setOpen] = useState(false)
+  const [month, setMonth] = useState(() => fromDateKey(value || today || dateKey(new Date())))
   const container = usePortalContainer()
   const todayKey = today ?? dateKey(new Date())
   const canPickToday = (!min || todayKey >= min) && (!max || todayKey <= max)
@@ -76,12 +88,23 @@ export function DateField({
     setOpen(false)
   }
 
+  const showMonth = (next: Date) => {
+    setMonth(next)
+    onMonthChange?.(next)
+  }
+
+  // Every opening starts from the chosen day's month (or today's).
+  const toggle = (next: boolean) => {
+    if (next) showMonth(fromDateKey(value || todayKey))
+    setOpen(next)
+  }
+
   return (
     <div className={`group flex flex-col gap-1.5 ${className}`}>
       <label id={labelId} htmlFor={triggerId} className={hideLabel ? 'sr-only' : fieldLabelClass}>
         {label}
       </label>
-      <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Root open={open} onOpenChange={toggle}>
         <Popover.Trigger
           id={triggerId}
           type="button"
@@ -121,7 +144,13 @@ export function DateField({
               ]}
               band={band ? { from: fromDateKey(band.from), to: fromDateKey(band.to) } : undefined}
               bandEndsFilled
+              month={month}
+              onMonthChange={showMonth}
+              marks={marks}
             />
+            {legend && legend.length > 0 && (
+              <DayMarksLegend items={legend} className="mt-1 px-1.5" />
+            )}
             <div className="-mx-3 mt-2 flex items-center justify-between gap-2 border-t border-border px-3 pt-2">
               <button
                 type="button"

@@ -91,5 +91,11 @@
     "4": "Giovedì",
     "5": "Venerdì",
     "6": "Sabato"
+  },
+  "dayMarks": {
+    "closed": "chiuso",
+    "full": "tutto prenotato",
+    "legendClosed": "Chiuso",
+    "legendFull": "Tutto prenotato"
   }
 }

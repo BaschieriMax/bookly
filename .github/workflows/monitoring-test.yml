@@ -1,0 +1,35 @@
+# Sends a deliberate API error to check Sentry in production (DEC-031, docs/deploy.md §9).
+# Run it by hand after setting Sentry__Dsn on Render: Actions → Monitoring test → Run workflow.
+# Same configuration as retention.yml (BOOKLY_BASE_URL variable, BOOKLY_JOB_SECRET secret).
+name: Monitoring test
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send a test error to Sentry
+        env:
+          BASE_URL: ${{ vars.BOOKLY_BASE_URL }}
+          JOB_SECRET: ${{ secrets.BOOKLY_JOB_SECRET }}
+        run: |
+          if [ -z "$BASE_URL" ] || [ -z "$JOB_SECRET" ]; then
+            echo "::error::BOOKLY_BASE_URL or BOOKLY_JOB_SECRET not configured."
+            exit 1
+          fi
+          # Wake the Render free instance first (TD-001): the first request can take a minute.
+          curl --fail --silent --show-error --max-time 120 --retry 3 --retry-delay 20 --retry-all-errors \
+            "$BASE_URL/api/health" > /dev/null
+          status=$(curl --silent --show-error --max-time 60 -o response.json -w '%{http_code}' \
+            -X POST "$BASE_URL/api/jobs/monitoring-test" -H "X-Job-Secret: $JOB_SECRET")
+          cat response.json; echo
+          case "$status" in
+            500) echo "::notice::Test error sent. In Sentry → Issues look for MonitoringTestException (environment production)." ;;
+            409) echo "::error::Sentry is off: set Sentry__Dsn on Render and redeploy."; exit 1 ;;
+            *) echo "::error::Unexpected HTTP $status."; exit 1 ;;
+          esac
