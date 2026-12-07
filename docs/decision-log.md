@@ -1715,8 +1715,11 @@ modifica dell'orario di apertura a tutti gli operatori (cancellerebbe gli orari 
 
 Consequences:
 La pagina pubblica mostra l'orario abituale: ferie e assenze non compaiono lì (le
-prenotazioni restano corrette). Le attività create dalla Piattaforma partono senza orario di
-apertura finché il titolare non lo imposta.
+prenotazioni restano corrette). Dal miglioramento 35 il super-admin può già impostare l'orario
+di apertura nel dialog «Nuova attività» della Piattaforma (stesso editor, facoltativo:
+`CreateTenantRequest.OpeningHours`, salvato nello stesso SaveChanges dell'attività e validato
+con WeeklyIntervals prima di creare qualcosa); lasciato vuoto, l'attività parte chiusa finché
+il titolare non lo imposta.
 
 Status:
 Approved (Massimo, 1/12/2026)

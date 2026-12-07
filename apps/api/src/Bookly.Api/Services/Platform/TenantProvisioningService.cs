@@ -5,6 +5,7 @@ using Bookly.Api.Entities;
 using Bookly.Api.Infrastructure;
 using Bookly.Api.Infrastructure.Email;
 using Bookly.Api.Infrastructure.Http;
+using Bookly.Api.Services.Admin;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -100,6 +101,13 @@ public sealed partial class TenantProvisioningService(
             return ServiceResult<PlatformTenantDto>.Fail(StatusCodes.Status400BadRequest, ErrorCodes.InvalidTimeZone, "Unknown IANA time zone.");
         }
 
+        var openingHours = WeeklyIntervals.Normalize(request.OpeningHours ?? []);
+        if (openingHours is null)
+        {
+            return ServiceResult<PlatformTenantDto>.Fail(
+                StatusCodes.Status400BadRequest, ErrorCodes.OverlappingHours, "Intervals must end after they start and must not overlap.");
+        }
+
         if (await db.Tenants.AnyAsync(t => t.Slug == slug, cancellationToken))
         {
             return SlugTaken();
@@ -114,6 +122,16 @@ public sealed partial class TenantProvisioningService(
             CreatedAt = timeProvider.GetUtcNow(),
         };
         db.Tenants.Add(tenant);
+
+        // Same SaveChanges as the tenant: a business never exists with half of its opening hours.
+        db.OpeningHours.AddRange(openingHours.Select(i => new OpeningHours
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = tenant.Id,
+            DayOfWeek = (DayOfWeek)i.DayOfWeek,
+            StartLocal = i.Start,
+            EndLocal = i.End,
+        }));
 
         try
         {

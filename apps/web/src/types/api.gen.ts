@@ -3361,6 +3361,7 @@ export interface components {
             ownerEmail: string;
             ownerFirstName: string;
             ownerLastName: string;
+            openingHours?: null | components["schemas"]["WorkingIntervalDto"][];
         };
         CreateTimeOffRequest: {
             /** Format: date */
